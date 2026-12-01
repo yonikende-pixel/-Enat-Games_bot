@@ -375,13 +375,24 @@
       align-items: center;
       justify-content: space-between;
       margin-bottom: 8px;
+      gap: 6px;
     }
     .back-lobby-btn {
       background: var(--card-2);
       border: 1px solid #334155;
       color: #fff;
-      padding: 6px 12px;
+      padding: 6px 11px;
       border-radius: 10px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .sound-toggle-btn {
+      background: var(--card-2);
+      border: 1px solid #334155;
+      color: var(--gold);
+      padding: 5px 10px;
+      border-radius: 20px;
       font-size: 12px;
       font-weight: 800;
       cursor: pointer;
@@ -391,7 +402,7 @@
       color: #4ade80;
       background: rgba(34, 197, 94, 0.14);
       border: 1px solid rgba(34, 197, 94, 0.35);
-      padding: 4px 10px;
+      padding: 4px 9px;
       border-radius: 20px;
       font-weight: 700;
     }
@@ -714,7 +725,7 @@
     .wallet-stat-box span { display: block; font-size: 10.5px; color: var(--muted); }
     .wallet-stat-box strong { display: block; font-size: 12.5px; margin-top: 3px; color: var(--green); }
 
-    /* Horizontal Swipeable Amount Strip (Starting from 20 ETB) */
+    /* Horizontal Swipeable Amount Strip */
     .amount-scroll-strip {
       display: flex;
       gap: 9px;
@@ -746,18 +757,6 @@
       color: #fff;
       box-shadow: 0 4px 14px rgba(249, 115, 22, 0.4);
       transform: translateY(-1px);
-    }
-
-    .selected-amt-banner {
-      background: rgba(249, 115, 22, 0.12);
-      border: 1px solid rgba(249, 115, 22, 0.4);
-      border-radius: 11px;
-      padding: 10px 12px;
-      margin-bottom: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 13px;
     }
 
     .bank-grid {
@@ -1087,6 +1086,26 @@
       cursor: pointer;
     }
 
+    /* Admin Added Games List */
+    .admin-game-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 9px 11px;
+      border-radius: 11px;
+      margin-top: 8px;
+    }
+    .admin-game-row img {
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
+      object-fit: cover;
+      background: var(--card-2);
+    }
+
     .footer-links {
       text-align: center;
       font-size: 12px;
@@ -1164,7 +1183,7 @@
       <div class="top-brand-name">Enat Games</div>
     </div>
     <div class="top-right">
-      <button type="button" class="refresh-icon-btn" title="Refresh" onclick="silentRefreshBalance()">↻</button>
+      <button type="button" class="refresh-icon-btn" title="Refresh" onclick="syncFromCloud(true)">↻</button>
       <div class="balance-pill">
         <span style="font-size:11px; color:var(--muted); font-weight:700;">Balance</span>
         <span id="balance-text">0.00 ETB</span>
@@ -1201,7 +1220,8 @@
     <!-- VIEW B: AVIATOR GAME ROOM -->
     <div id="aviator-room-view" style="display:none;">
       <div class="room-top-bar">
-        <button type="button" class="back-lobby-btn" onclick="exitAviatorRoom()">← ወደ ጌሞች ዝርዝር ተመለስ</button>
+        <button type="button" class="back-lobby-btn" onclick="exitAviatorRoom()">← ተመለስ</button>
+        <button type="button" id="sound-toggle-btn" class="sound-toggle-btn" onclick="toggleAviatorSound()">🔊 ድምፅ ክፍት</button>
         <span class="sync-badge">● LIVE SYNCED</span>
       </div>
 
@@ -1335,7 +1355,7 @@
         <div class="wallet-stat-box"><span>Bonus</span><strong id="w-bonus">0.00 ETB</strong></div>
       </div>
 
-      <!-- STEP 1: HORIZONTAL SWIPEABLE AMOUNT SELECTOR (Starting from 20 ETB) -->
+      <!-- STEP 1: HORIZONTAL SWIPEABLE AMOUNT SELECTOR -->
       <div id="deposit-step-1">
         <div class="card-title" style="font-size:14px;">ገንዘብ ማስገቢያ (Deposit — ከ20 ብር ጀምሮ)</div>
         <p style="font-size:12px; color:var(--muted); margin-bottom:6px;">
@@ -1363,7 +1383,7 @@
         <button type="button" class="btn-primary" onclick="proceedToPaymentMethods()">ቀጥል (Continue) →</button>
       </div>
 
-      <!-- STEP 2: PAYMENT METHODS & 15-MINUTE COUNTDOWN (Opens only after clicking ቀጥል) -->
+      <!-- STEP 2: PAYMENT METHODS & 15-MINUTE COUNTDOWN -->
       <div id="deposit-step-2" style="display:none;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
           <button type="button" class="back-lobby-btn" onclick="backToDepositStep1()">← መጠን ቀይር</button>
@@ -1388,7 +1408,6 @@
           </div>
         </div>
 
-        <!-- Active Payment Form (Visible while within 15 minutes) -->
         <div id="active-deposit-form">
           <div class="form-group">
             <label>ብር ያስገቡበት ስልክ ቁጥር / Transaction ID</label>
@@ -1401,10 +1420,9 @@
             <img id="dep-preview" class="proof-thumb" style="display:none;" alt="Screenshot" />
           </div>
 
-          <button type="button" class="btn-primary" onclick="submitDeposit()">ክፍያ አረጋግጥ (ላክ)</button>
+          <button type="button" id="submit-dep-btn" class="btn-primary" onclick="submitDeposit()">ክፍያ አረጋግጥ (ላክ)</button>
         </div>
 
-        <!-- Expired Notice (Shown automatically when 15:00 reaches 00:00) -->
         <div id="expired-deposit-notice" style="display:none;">
           <div class="expired-box">
             ⏰ የ15 ደቂቃው የክፍያ ጊዜ አልፏል!<br/>
@@ -1562,6 +1580,21 @@
     </div>
   </div>
 
+  <!-- DELETE EXTRA GAME PASSWORD MODAL (Password: 18181481) -->
+  <div id="delete-game-modal" class="modal-backdrop">
+    <div class="auth-box">
+      <h2 style="font-size:16px; margin-bottom:8px; color:#fca5a5;">ጌሙን ለመደለት (Delete) ፓስዎርድ ያስገቡ</h2>
+      <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">ትክክለኛውን ፓስዎርድ ካላስገቡ ጌሙ አይሰረዝም።</p>
+      <div class="form-group">
+        <input type="password" id="delete-game-pass-inp" class="form-input" placeholder="ፓስዎርድ ያስገቡ (18181481)" onkeydown="if(event.key==='Enter') confirmDeleteExtraGame()" />
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="btn-primary" style="background:#334155;" onclick="closeDeleteGameModal()">ሰርዝ</button>
+        <button type="button" class="btn-primary" style="background:#dc2626;" onclick="confirmDeleteExtraGame()">አጥፋ (Delete)</button>
+      </div>
+    </div>
+  </div>
+
   <!-- FULL PHOTO VIEWER MODAL -->
   <div id="photo-viewer-modal" class="modal-backdrop" onclick="if(event.target===this) closePhotoViewer()">
     <div class="photo-viewer-box">
@@ -1584,7 +1617,10 @@
             Round: <strong id="admin-round-num">#1</strong> • Next Crash: <strong id="admin-next-x" style="color:#fca5a5;">2.15x</strong>
           </div>
         </div>
-        <button type="button" onclick="document.getElementById('admin-page').style.display='none'" style="background:#dc2626;border:none;color:#fff;padding:8px 14px;border-radius:10px;font-weight:800;cursor:pointer;">ውጣ / ቆልፍ</button>
+        <div style="display:flex; gap:8px;">
+          <button type="button" onclick="syncFromCloud(true)" style="background:#2563eb;border:none;color:#fff;padding:8px 12px;border-radius:10px;font-weight:800;cursor:pointer;">↻ አድስ</button>
+          <button type="button" onclick="document.getElementById('admin-page').style.display='none'" style="background:#dc2626;border:none;color:#fff;padding:8px 14px;border-radius:10px;font-weight:800;cursor:pointer;">ውጣ / ቆልፍ</button>
+        </div>
       </div>
 
       <div class="admin-split-grid">
@@ -1643,13 +1679,17 @@
         <button type="button" class="btn-primary" style="background:#16a34a;" onclick="saveAdminBankAccount()">አካውንት አስቀምጥ</button>
       </div>
 
+      <!-- CENTRALIZED PAYMENT REQUESTS -->
       <div class="card">
-        <div class="card-title">💳 የሁሉም ተጠቃሚዎች የክፍያ ጥያቄዎች</div>
+        <div class="card-title">
+          <span>💳 የሁሉም ተጠቃሚዎች የክፍያ ጥያቄዎች (Cloud Sync)</span>
+        </div>
         <div id="admin-tx-list"></div>
       </div>
 
+      <!-- ADD & MANAGE EXTRA GAMES (With Password-Protected Delete: 18181481) -->
       <div class="card">
-        <div class="card-title">🎮 አዲስ ጌም መጨመሪያ (ፎቶ እና ስም)</div>
+        <div class="card-title">🎮 አዲስ ጌም መጨመሪያ እና መቆጣጠሪያ</div>
         <div class="form-group"><input type="text" id="new-g-name" class="form-input" placeholder="የጌሙ ስም (ለምሳሌ JetX / Aviator)" /></div>
         <div class="form-group"><input type="url" id="new-g-url" class="form-input" placeholder="የጌሙ URL (https://...)" /></div>
         <div class="form-group">
@@ -1657,6 +1697,11 @@
           <input type="file" id="new-g-photo" accept="image/*" style="font-size:12px;color:var(--muted);" />
         </div>
         <button type="button" class="btn-primary" style="background:#2563eb;" onclick="addExtraGame()">ጌም ጨምር</button>
+
+        <div style="margin-top:14px; border-top:1px solid var(--border); padding-top:10px;">
+          <strong style="font-size:12.5px; color:var(--gold);">የተጨመሩ ጌሞች ዝርዝር (Delete ለማድረግ ፓስዎርድ ይጠይቃል)፦</strong>
+          <div id="admin-games-manage-list"></div>
+        </div>
       </div>
 
       <div class="card">
@@ -1701,13 +1746,15 @@
     const PRIVATE_LINES_PASSWORD = "18181481";
     const TOTAL_LINES = 150;
 
-    let users = JSON.parse(localStorage.getItem('enat_users_v4') || '[]');
-    let currentUser = JSON.parse(localStorage.getItem('enat_current_v4') || 'null');
-    let transactions = JSON.parse(localStorage.getItem('enat_txs_v4') || '[]');
-    let adminLines = JSON.parse(localStorage.getItem('enat_lines_v4') || '[]');
-    let extraGames = JSON.parse(localStorage.getItem('enat_games_v4') || '[]');
-    let chatMsgs = JSON.parse(localStorage.getItem('enat_chat_v4') || '[]');
-    let dailyProfits = JSON.parse(localStorage.getItem('enat_profits_v4') || '{}');
+    const CLOUD_DB_URL = "https://jsonblob.com/api/jsonBlob/1356199884122660864";
+
+    let users = JSON.parse(localStorage.getItem('enat_users_v6') || '[]');
+    let currentUser = JSON.parse(localStorage.getItem('enat_current_v6') || 'null');
+    let transactions = JSON.parse(localStorage.getItem('enat_txs_v6') || '[]');
+    let adminLines = JSON.parse(localStorage.getItem('enat_lines_v6') || '[]');
+    let extraGames = JSON.parse(localStorage.getItem('enat_games_v6') || '[]');
+    let chatMsgs = JSON.parse(localStorage.getItem('enat_chat_v6') || '[]');
+    let dailyProfits = JSON.parse(localStorage.getItem('enat_profits_v6') || '{}');
 
     const defaultBankAccounts = {
       'Telebirr': { owner: 'natnael (Enat Games)', num: '0967339098' },
@@ -1715,7 +1762,7 @@
       'Bank of Abyssinia': { owner: 'Enat Games Abyssinia', num: '0967339098' },
       'Awash Bank': { owner: 'Enat Games Awash', num: '0968984402' }
     };
-    let bankAccounts = JSON.parse(localStorage.getItem('enat_banks_v4') || 'null') || defaultBankAccounts;
+    let bankAccounts = JSON.parse(localStorage.getItem('enat_banks_v6') || 'null') || defaultBankAccounts;
 
     let hideBalance = false;
     let selectedBank = 'Telebirr';
@@ -1724,6 +1771,153 @@
     let depositTimerInterval = null;
     let depositSessionExpired = false;
     let pendingDeleteTxId = null;
+    let pendingDeleteGameIdx = null;
+
+    // --- AVIATOR CLASSICAL & FLIGHT ENGINE AUDIO (Web Audio API) ---
+    let audioCtx = null;
+    let soundEnabled = true;
+    let isFlightAudioRunning = false;
+    let flightOsc1 = null;
+    let flightOsc2 = null;
+    let flightGain = null;
+    let classicalMusicTimer = null;
+
+    function ensureAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          audioCtx = new AudioContextClass();
+        }
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    // Unlock audio automatically on first touch/click anywhere
+    document.addEventListener('pointerdown', () => {
+      ensureAudioContext();
+    }, { passive: true });
+
+    function toggleAviatorSound() {
+      soundEnabled = !soundEnabled;
+      const btn = document.getElementById('sound-toggle-btn');
+      if (btn) {
+        btn.textContent = soundEnabled ? '🔊 ድምፅ ክፍት' : '🔇 ድምፅ ዝግ';
+      }
+      if (!soundEnabled) {
+        stopFlightSound();
+      } else {
+        ensureAudioContext();
+      }
+    }
+
+    // Starts smooth "Wuuuuu..." turbine hum + light classical background chord while flying
+    function startFlightSound() {
+      if (!soundEnabled || isFlightAudioRunning) return;
+      ensureAudioContext();
+      if (!audioCtx) return;
+
+      try {
+        isFlightAudioRunning = true;
+        const now = audioCtx.currentTime;
+
+        flightOsc1 = audioCtx.createOscillator();
+        flightOsc2 = audioCtx.createOscillator();
+        flightGain = audioCtx.createGain();
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(340, now);
+
+        // Smooth "Wuuuu..." warm turbine sound
+        flightOsc1.type = 'sawtooth';
+        flightOsc1.frequency.setValueAtTime(115, now);
+
+        flightOsc2.type = 'sine';
+        flightOsc2.frequency.setValueAtTime(230, now);
+
+        flightGain.gain.setValueAtTime(0.001, now);
+        flightGain.gain.exponentialRampToValueAtTime(0.065, now + 0.5);
+
+        flightOsc1.connect(filter);
+        flightOsc2.connect(filter);
+        filter.connect(flightGain);
+        flightGain.connect(audioCtx.destination);
+
+        flightOsc1.start(now);
+        flightOsc2.start(now);
+
+        // Soft classical harmonic arpeggio accompanying the flight
+        const classicalNotes = [261.63, 329.63, 392.00, 523.25, 392.00, 329.63];
+        let noteIdx = 0;
+        classicalMusicTimer = setInterval(() => {
+          if (!soundEnabled || !isFlightAudioRunning || !audioCtx) return;
+          const t = audioCtx.currentTime;
+          const noteOsc = audioCtx.createOscillator();
+          const noteGain = audioCtx.createGain();
+          noteOsc.type = 'triangle';
+          noteOsc.frequency.setValueAtTime(classicalNotes[noteIdx % classicalNotes.length], t);
+          noteGain.gain.setValueAtTime(0.001, t);
+          noteGain.gain.exponentialRampToValueAtTime(0.032, t + 0.08);
+          noteGain.gain.exponentialRampToValueAtTime(0.0008, t + 0.45);
+          noteOsc.connect(noteGain);
+          noteGain.connect(audioCtx.destination);
+          noteOsc.start(t);
+          noteOsc.stop(t + 0.48);
+          noteIdx++;
+        }, 420);
+      } catch (e) {
+        isFlightAudioRunning = false;
+      }
+    }
+
+    // Raises pitch smoothly as multiplier climbs higher ("Wuuuuu...")
+    function updateFlightSoundPitch(mult) {
+      if (!isFlightAudioRunning || !audioCtx || !flightOsc1 || !flightOsc2) return;
+      const now = audioCtx.currentTime;
+      const pitchBoost = Math.min(260, (mult - 1) * 32);
+      flightOsc1.frequency.setTargetAtTime(115 + pitchBoost, now, 0.1);
+      flightOsc2.frequency.setTargetAtTime(230 + pitchBoost * 1.8, now, 0.1);
+    }
+
+    function stopFlightSound() {
+      isFlightAudioRunning = false;
+      if (classicalMusicTimer) {
+        clearInterval(classicalMusicTimer);
+        classicalMusicTimer = null;
+      }
+      try {
+        if (flightOsc1) { flightOsc1.stop(); flightOsc1.disconnect(); flightOsc1 = null; }
+        if (flightOsc2) { flightOsc2.stop(); flightOsc2.disconnect(); flightOsc2 = null; }
+        if (flightGain) { flightGain.disconnect(); flightGain = null; }
+      } catch (e) {}
+    }
+
+    // Plays whoosh/explosion sound when plane flies away / crashes
+    function playCrashSound() {
+      stopFlightSound();
+      if (!soundEnabled) return;
+      ensureAudioContext();
+      if (!audioCtx) return;
+
+      try {
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(280, now);
+        osc.frequency.exponentialRampToValueAtTime(42, now + 0.65);
+
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.68);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.7);
+      } catch (e) {}
+    }
 
     function showToast(msg, type = 'info') {
       const t = document.getElementById('toast');
@@ -1732,6 +1926,116 @@
       clearTimeout(showToast._timer);
       showToast._timer = setTimeout(() => { t.className = ''; }, 3400);
     }
+
+    // --- CLOUD DATABASE SYNC ---
+    function saveLocalCache() {
+      localStorage.setItem('enat_users_v6', JSON.stringify(users));
+      localStorage.setItem('enat_txs_v6', JSON.stringify(transactions));
+      localStorage.setItem('enat_banks_v6', JSON.stringify(bankAccounts));
+      localStorage.setItem('enat_lines_v6', JSON.stringify(adminLines));
+      localStorage.setItem('enat_games_v6', JSON.stringify(extraGames));
+      localStorage.setItem('enat_chat_v6', JSON.stringify(chatMsgs));
+      localStorage.setItem('enat_profits_v6', JSON.stringify(dailyProfits));
+      if (currentUser) {
+        localStorage.setItem('enat_current_v6', JSON.stringify(currentUser));
+      }
+    }
+
+    async function pushToCloud() {
+      saveLocalCache();
+      try {
+        const res = await fetch(CLOUD_DB_URL, {
+          method: 'GET',
+          headers: { 'Accept': 'application/json' }
+        });
+        let remote = {};
+        if (res.ok) {
+          remote = await res.json();
+        }
+
+        const mergedUsersMap = new Map();
+        (remote.users || []).forEach(u => mergedUsersMap.set(u.phone, u));
+        users.forEach(u => mergedUsersMap.set(u.phone, u));
+        users = Array.from(mergedUsersMap.values());
+
+        const mergedTxMap = new Map();
+        (remote.transactions || []).forEach(t => mergedTxMap.set(t.id, t));
+        transactions.forEach(t => mergedTxMap.set(t.id, t));
+        transactions = Array.from(mergedTxMap.values()).sort((a, b) => b.id - a.id);
+
+        const mergedChatMap = new Map();
+        (remote.chatMsgs || []).forEach((m, i) => mergedChatMap.set(m.ts || (m.sender + m.text + i), m));
+        chatMsgs.forEach((m, i) => mergedChatMap.set(m.ts || (m.sender + m.text + i), m));
+        chatMsgs = Array.from(mergedChatMap.values());
+
+        const payload = {
+          users,
+          transactions,
+          bankAccounts,
+          adminLines,
+          extraGames,
+          chatMsgs,
+          dailyProfits
+        };
+
+        await fetch(CLOUD_DB_URL, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify(payload)
+        });
+        saveLocalCache();
+      } catch (err) {
+        console.warn('Cloud push fallback to local:', err);
+      }
+    }
+
+    async function syncFromCloud(showAlert = false) {
+      try {
+        const res = await fetch(CLOUD_DB_URL + '?t=' + Date.now(), {
+          method: 'GET',
+          headers: { 'Accept': 'application/json' }
+        });
+        if (!res.ok) return;
+        const remote = await res.json();
+        if (!remote || typeof remote !== 'object') return;
+
+        if (Array.isArray(remote.users)) users = remote.users;
+        if (Array.isArray(remote.transactions)) transactions = remote.transactions;
+        if (remote.bankAccounts) bankAccounts = remote.bankAccounts;
+        if (Array.isArray(remote.adminLines) && remote.adminLines.length === TOTAL_LINES) adminLines = remote.adminLines;
+        if (Array.isArray(remote.extraGames)) extraGames = remote.extraGames;
+        if (Array.isArray(remote.chatMsgs)) chatMsgs = remote.chatMsgs;
+        if (remote.dailyProfits) dailyProfits = remote.dailyProfits;
+
+        if (currentUser) {
+          const freshMe = users.find(u => u.phone === currentUser.phone);
+          if (freshMe) currentUser = freshMe;
+        }
+
+        saveLocalCache();
+        refreshSelectedBankDisplay();
+        updateUI();
+        renderUserTxs();
+        renderLobbyGames();
+        renderAdminExtraGamesList();
+        renderChats();
+        renderProfitDashboard();
+
+        if (document.getElementById('admin-page').style.display === 'block') {
+          renderAdminTxs();
+        }
+        if (showAlert) showToast('መረጃው ታድሷል!', 'success');
+      } catch (err) {
+        if (showAlert) showToast('ኢንተርኔትዎን ያረጋግጡ', 'error');
+      }
+    }
+
+    setInterval(() => {
+      syncFromCloud(false);
+    }, 6000);
 
     // --- AUTOMATED 24-HOUR & 30-DAY NET PROFIT TRACKING ---
     function getTodayDateKey() {
@@ -1742,7 +2046,7 @@
     function recordSystemHouseDelta(amountDelta) {
       const key = getTodayDateKey();
       dailyProfits[key] = Number(((dailyProfits[key] || 0) + amountDelta).toFixed(2));
-      localStorage.setItem('enat_profits_v4', JSON.stringify(dailyProfits));
+      pushToCloud();
       renderProfitDashboard();
     }
 
@@ -1802,8 +2106,9 @@
       document.getElementById('login-form').style.display = tab === 'login' ? 'block' : 'none';
     }
 
-    function handleRegister(e) {
+    async function handleRegister(e) {
       e.preventDefault();
+      ensureAudioContext();
       const name = document.getElementById('reg-name').value.trim();
       const phone = document.getElementById('reg-phone').value.trim();
       const pwd = document.getElementById('reg-password').value;
@@ -1813,8 +2118,10 @@
         return;
       }
 
+      await syncFromCloud(false);
+
       if (users.some(u => u.phone === phone)) {
-        showToast('ይህ ስልክ ቁጥር ቀድሞ ተመዝግቧል!', 'error');
+        showToast('ይህ ስልክ ቁጥር ቀድሞ ተመዝግቧል! እባክዎ Login ይጠቀሙ።', 'error');
         return;
       }
 
@@ -1835,15 +2142,19 @@
       };
 
       users.push(newUser);
-      localStorage.setItem('enat_users_v4', JSON.stringify(users));
+      currentUser = newUser;
+      await pushToCloud();
       loginSuccess(newUser);
       showToast('እንኳን ደህና መጡ ' + newUser.name + '!', 'success');
     }
 
-    function handleLogin(e) {
+    async function handleLogin(e) {
       e.preventDefault();
+      ensureAudioContext();
       const idVal = document.getElementById('login-id').value.trim();
       const pwd = document.getElementById('login-password').value;
+
+      await syncFromCloud(false);
 
       const user = users.find(
         u => (u.name.toLowerCase() === idVal.toLowerCase() || u.phone === idVal) && u.password === pwd
@@ -1858,35 +2169,26 @@
 
     function loginSuccess(user) {
       currentUser = user;
-      localStorage.setItem('enat_current_v4', JSON.stringify(currentUser));
+      localStorage.setItem('enat_current_v6', JSON.stringify(currentUser));
       document.getElementById('auth-screen').style.display = 'none';
       updateUI();
+      renderUserTxs();
     }
 
     function logoutUser() {
+      stopFlightSound();
       currentUser = null;
-      localStorage.removeItem('enat_current_v4');
+      localStorage.removeItem('enat_current_v6');
       document.getElementById('auth-screen').style.display = 'flex';
     }
 
     function saveUserData() {
       if (!currentUser) return;
-      const idx = users.findIndex(u => u.id === currentUser.id);
+      const idx = users.findIndex(u => u.phone === currentUser.phone);
       if (idx !== -1) users[idx] = currentUser;
-      localStorage.setItem('enat_users_v4', JSON.stringify(users));
-      localStorage.setItem('enat_current_v4', JSON.stringify(currentUser));
+      else users.push(currentUser);
       updateUI();
-    }
-
-    function silentRefreshBalance() {
-      users = JSON.parse(localStorage.getItem('enat_users_v4') || '[]');
-      transactions = JSON.parse(localStorage.getItem('enat_txs_v4') || '[]');
-      if (currentUser) {
-        const latest = users.find(u => u.id === currentUser.id);
-        if (latest) currentUser = latest;
-      }
-      updateUI();
-      renderUserTxs();
+      pushToCloud();
     }
 
     function getPersonalReferralLink(user) {
@@ -1899,11 +2201,11 @@
 
     function updateUI() {
       if (!currentUser) return;
-      const balStr = hideBalance ? '**** ETB' : currentUser.balance.toFixed(2) + ' ETB';
+      const balStr = hideBalance ? '**** ETB' : Number(currentUser.balance || 0).toFixed(2) + ' ETB';
       document.getElementById('balance-text').textContent = balStr;
       document.getElementById('w-total').textContent = balStr;
-      document.getElementById('w-with').textContent = currentUser.balance.toFixed(2) + ' ETB';
-      document.getElementById('w-bonus').textContent = (currentUser.bonusBalance || 0).toFixed(2) + ' ETB';
+      document.getElementById('w-with').textContent = Number(currentUser.balance || 0).toFixed(2) + ' ETB';
+      document.getElementById('w-bonus').textContent = Number(currentUser.bonusBalance || 0).toFixed(2) + ' ETB';
 
       document.getElementById('prof-id').textContent = currentUser.id;
       document.getElementById('prof-name').textContent = currentUser.name;
@@ -1938,6 +2240,9 @@
 
     // --- NAVIGATION ---
     function switchPage(pageId, navEl) {
+      if (pageId !== 'home') {
+        stopFlightSound();
+      }
       document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
       document.getElementById('page-' + pageId).classList.add('active');
       document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
@@ -1999,6 +2304,7 @@
     }
 
     function openAviatorPlayModal() {
+      ensureAudioContext();
       document.getElementById('play-modal-art').innerHTML = `<div style="border-radius:14px;overflow:hidden;">${getAviatorSvgHtml()}</div>`;
       document.getElementById('play-modal-title').textContent = 'Aviator';
       document.getElementById('play-modal-sub').textContent = 'ቀጥታ የአቪዬተር በረራ ለመቀላቀል Play ይጫኑ';
@@ -2031,13 +2337,18 @@
     }
 
     function enterAviatorRoom() {
+      ensureAudioContext();
       document.getElementById('home-lobby-view').style.display = 'none';
       document.getElementById('aviator-room-view').style.display = 'block';
       canvas.width = canvas.parentElement.clientWidth;
       canvas.height = canvas.parentElement.clientHeight;
+      if (gameState === 'FLYING') {
+        startFlightSound();
+      }
     }
 
     function exitAviatorRoom() {
+      stopFlightSound();
       document.getElementById('aviator-room-view').style.display = 'none';
       document.getElementById('home-lobby-view').style.display = 'block';
     }
@@ -2076,7 +2387,7 @@
 
     if (adminLines.length !== TOTAL_LINES) {
       adminLines = buildDefault150();
-      localStorage.setItem('enat_lines_v4', JSON.stringify(adminLines));
+      localStorage.setItem('enat_lines_v6', JSON.stringify(adminLines));
     }
 
     function getCrashForRound(roundId) {
@@ -2200,6 +2511,7 @@
     }
 
     function handleBetAction(slotIdx) {
+      ensureAudioContext();
       if (!currentUser) return;
       const slot = betSlots[slotIdx];
       const amt = parseFloat(document.getElementById('bet-amount-' + slotIdx).value);
@@ -2319,6 +2631,9 @@
       const targetCrash = getCrashForRound(roundId);
       crashPoint = targetCrash;
 
+      const isAviatorVisible = document.getElementById('page-home').classList.contains('active') &&
+        document.getElementById('aviator-room-view').style.display === 'block';
+
       if (roundId !== lastProcessedRoundId) {
         lastProcessedRoundId = roundId;
         roundLiveBets = generateRoundBots(roundId);
@@ -2350,6 +2665,7 @@
       const loadFill = document.getElementById('loading-fill');
 
       if (elapsedInCycle < WAITING_MS) {
+        if (isFlightAudioRunning) stopFlightSound();
         gameState = 'WAITING';
         multiplier = 1.00;
         multEl.classList.remove('crashed');
@@ -2369,6 +2685,11 @@
           multEl.classList.remove('crashed');
           multEl.textContent = multiplier.toFixed(2) + 'x';
           statusEl.textContent = 'በመብረር ላይ...';
+
+          if (isAviatorVisible) {
+            if (!isFlightAudioRunning) startFlightSound();
+            updateFlightSoundPitch(multiplier);
+          }
 
           for (let i = 0; i < 2; i++) {
             const autoChk = document.getElementById('auto-cashout-chk-' + i).checked;
@@ -2407,6 +2728,12 @@
 
           if (recordedCrashForRound !== roundId) {
             recordedCrashForRound = roundId;
+            if (isAviatorVisible) {
+              playCrashSound();
+            } else {
+              stopFlightSound();
+            }
+
             betSlots[0].currentBet = 0;
             betSlots[1].currentBet = 0;
 
@@ -2433,7 +2760,7 @@
       }
     }
 
-    // --- TWO-STEP DEPOSIT FLOW & 15-MINUTE TIMER (Starts ONLY after clicking ቀጥል) ---
+    // --- TWO-STEP DEPOSIT FLOW & 15-MINUTE TIMER ---
     function selectDepositChip(el, amount) {
       document.querySelectorAll('#deposit-amount-strip .amt-chip').forEach(c => c.classList.remove('selected'));
       el.classList.add('selected');
@@ -2520,17 +2847,34 @@
       if (!file) return;
       const reader = new FileReader();
       reader.onload = ev => {
-        depScreenshotData = ev.target.result;
-        const img = document.getElementById('dep-preview');
-        img.src = depScreenshotData;
-        img.style.display = 'block';
+        const tempImg = new Image();
+        tempImg.onload = () => {
+          const maxW = 650;
+          const scale = Math.min(1, maxW / tempImg.width);
+          const c = document.createElement('canvas');
+          c.width = tempImg.width * scale;
+          c.height = tempImg.height * scale;
+          c.getContext('2d').drawImage(tempImg, 0, 0, c.width, c.height);
+          depScreenshotData = c.toDataURL('image/jpeg', 0.72);
+          const img = document.getElementById('dep-preview');
+          img.src = depScreenshotData;
+          img.style.display = 'block';
+        };
+        tempImg.src = ev.target.result;
       };
       reader.readAsDataURL(file);
     }
 
-    function submitDeposit() {
+    async function submitDeposit() {
       if (depositSessionExpired || depositSeconds <= 0) {
         showToast('የ15 ደቂቃው ጊዜ አልፏል! ከ15 ደቂቃ በኋላ Screenshot ቢልኩም ኃላፊነት አንወስድም።', 'error');
+        return;
+      }
+
+      if (!currentUser) return;
+
+      if (currentUser.phone === ADMIN_PHONE) {
+        showToast('ይህ የአድሚን አካውንት ስለሆነ የራስዎ የሙከራ ስክሪንሹት ወደ ተጠቃሚዎች ዝርዝር አይገባም።', 'error');
         return;
       }
 
@@ -2545,8 +2889,14 @@
         return;
       }
 
+      const btn = document.getElementById('submit-dep-btn');
+      btn.disabled = true;
+      btn.textContent = 'በመላክ ላይ...';
+
+      await syncFromCloud(false);
+
       transactions.unshift({
-        id: Date.now(),
+        id: Date.now() + Math.floor(Math.random() * 1000),
         type: 'DEPOSIT',
         userId: currentUser.id,
         userName: currentUser.name,
@@ -2557,8 +2907,11 @@
         screenshot: depScreenshotData,
         status: 'PENDING'
       });
-      localStorage.setItem('enat_txs_v4', JSON.stringify(transactions));
 
+      await pushToCloud();
+
+      btn.disabled = false;
+      btn.textContent = 'ክፍያ አረጋግጥ (ላክ)';
       document.getElementById('dep-ref').value = '';
       document.getElementById('dep-file').value = '';
       document.getElementById('dep-preview').style.display = 'none';
@@ -2566,10 +2919,16 @@
 
       backToDepositStep1();
       renderUserTxs();
-      showToast('ጥያቄዎ በሰዓቱ ተልኳል! አድሚን ሲያረጋግጥ ሂሳብዎ ይጨምራል።', 'success');
+      showToast('ጥያቄዎ በቀጥታ ወደ አድሚን ተልኳል! ሲያረጋግጡ ሂሳብዎ ይጨምራል።', 'success');
     }
 
-    function submitWithdraw() {
+    async function submitWithdraw() {
+      if (!currentUser) return;
+      if (currentUser.phone === ADMIN_PHONE) {
+        showToast('የአድሚን አካውንት የወጪ ጥያቄ ወደ ዝርዝር አይላክም።', 'error');
+        return;
+      }
+
       const bank = document.getElementById('with-bank').value;
       const acc = document.getElementById('with-acc').value.trim();
       const amt = parseFloat(document.getElementById('with-amount').value);
@@ -2587,8 +2946,10 @@
         return;
       }
 
+      await syncFromCloud(false);
+
       transactions.unshift({
-        id: Date.now(),
+        id: Date.now() + Math.floor(Math.random() * 1000),
         type: 'WITHDRAW',
         userId: currentUser.id,
         userName: currentUser.name,
@@ -2599,16 +2960,17 @@
         screenshot: '',
         status: 'PENDING'
       });
-      localStorage.setItem('enat_txs_v4', JSON.stringify(transactions));
+
+      await pushToCloud();
       document.getElementById('with-amount').value = '';
       renderUserTxs();
-      showToast('የወጪ ጥያቄዎ ተልኳል!', 'success');
+      showToast('የወጪ ጥያቄዎ በቀጥታ ወደ አድሚን ተልኳል!', 'success');
     }
 
     function renderUserTxs() {
       if (!currentUser) return;
       const box = document.getElementById('user-tx-list');
-      const list = transactions.filter(t => t.userId === currentUser.id);
+      const list = transactions.filter(t => t.userPhone === currentUser.phone || t.userId === currentUser.id);
       if (list.length === 0) {
         box.innerHTML = '<p style="font-size:12px;color:var(--muted);text-align:center;">ምንም የክፍያ ታሪክ የለም።</p>';
         return;
@@ -2618,7 +2980,7 @@
         const statusColor = isRejected ? '#ef4444' : (t.status === 'APPROVED' ? '#22c55e' : '#eab308');
         return `
           <div class="tx-item ${isRejected ? 'rejected-card' : ''}">
-            <strong>${t.type}</strong> • ${t.amount.toFixed(2)} ETB (${t.bank}) —
+            <strong>${t.type}</strong> • ${Number(t.amount).toFixed(2)} ETB (${t.bank}) —
             <strong style="color:${statusColor};">${t.status}</strong><br/>
             መለያ፦ ${t.ref}
             ${isRejected ? `
@@ -2680,15 +3042,15 @@
       }
     }
 
-    function sendSupportMsg(e) {
+    async function sendSupportMsg(e) {
       e.preventDefault();
       const inp = document.getElementById('support-msg-input');
       const txt = inp.value.trim();
       if (!txt || !currentUser) return;
-      chatMsgs.push({ sender: `${currentUser.name} (${currentUser.phone})`, text: txt, fromAdmin: false });
-      localStorage.setItem('enat_chat_v4', JSON.stringify(chatMsgs));
+      chatMsgs.push({ ts: Date.now(), sender: `${currentUser.name} (${currentUser.phone})`, text: txt, fromAdmin: false });
       inp.value = '';
       renderChats();
+      await pushToCloud();
     }
 
     function triggerAdminTyping() {
@@ -2698,20 +3060,20 @@
       triggerAdminTyping._t = setTimeout(() => { st.style.display = 'none'; }, 2000);
     }
 
-    function sendAdminReply(e) {
+    async function sendAdminReply(e) {
       e.preventDefault();
       const inp = document.getElementById('admin-reply-inp');
       const txt = inp.value.trim();
       if (!txt) return;
-      chatMsgs.push({ sender: 'Support (Admin)', text: txt, fromAdmin: true });
-      localStorage.setItem('enat_chat_v4', JSON.stringify(chatMsgs));
+      chatMsgs.push({ ts: Date.now(), sender: 'Support (Admin)', text: txt, fromAdmin: true });
       inp.value = '';
       document.getElementById('admin-typing-status').style.display = 'none';
       renderChats();
+      await pushToCloud();
       showToast('መልስ ተልኳል', 'success');
     }
 
-    // --- ADD GAME TO LOBBY ---
+    // --- ADD & PASSWORD-PROTECTED DELETE FOR EXTRA GAMES (Password: 18181481) ---
     function addExtraGame() {
       const name = document.getElementById('new-g-name').value.trim();
       const url = document.getElementById('new-g-url').value.trim();
@@ -2720,22 +3082,82 @@
         showToast('የጌሙን ስም እና URL ያስገቡ', 'error');
         return;
       }
-      const saveGame = photoData => {
+      const saveGame = async photoData => {
         extraGames.push({ name, url, photo: photoData });
-        localStorage.setItem('enat_games_v4', JSON.stringify(extraGames));
         document.getElementById('new-g-name').value = '';
         document.getElementById('new-g-url').value = '';
         document.getElementById('new-g-photo').value = '';
         renderLobbyGames();
+        renderAdminExtraGamesList();
+        await pushToCloud();
         showToast('ጌም ወደ ሎቢ ተጨምሯል!', 'success');
       };
       if (file) {
         const r = new FileReader();
-        r.onload = ev => saveGame(ev.target.result);
+        r.onload = ev => {
+          const img = new Image();
+          img.onload = () => {
+            const c = document.createElement('canvas');
+            const scale = Math.min(1, 360 / img.width);
+            c.width = img.width * scale;
+            c.height = img.height * scale;
+            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+            saveGame(c.toDataURL('image/jpeg', 0.75));
+          };
+          img.src = ev.target.result;
+        };
         r.readAsDataURL(file);
       } else {
         saveGame('');
       }
+    }
+
+    function renderAdminExtraGamesList() {
+      const listEl = document.getElementById('admin-games-manage-list');
+      if (!listEl) return;
+      if (extraGames.length === 0) {
+        listEl.innerHTML = '<p style="font-size:12px;color:var(--muted);margin-top:6px;">ገና የተጨመረ ሌላ ጌም የለም።</p>';
+        return;
+      }
+      listEl.innerHTML = extraGames.map((g, idx) => `
+        <div class="admin-game-row">
+          <div style="display:flex; align-items:center; gap:9px; min-width:0; flex:1;">
+            ${g.photo ? `<img src="${g.photo}" />` : `<div style="width:44px;height:44px;border-radius:8px;background:var(--card-2);display:flex;align-items:center;justify-content:center;">🎮</div>`}
+            <div style="min-width:0;">
+              <strong style="font-size:13px; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${g.name}</strong>
+              <span style="font-size:11px; color:var(--muted); display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${g.url}</span>
+            </div>
+          </div>
+          <button type="button" onclick="requestDeleteExtraGame(${idx})" style="background:#dc2626;border:none;color:#fff;padding:7px 11px;border-radius:8px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;">🗑️ Delete</button>
+        </div>
+      `).join('');
+    }
+
+    function requestDeleteExtraGame(idx) {
+      pendingDeleteGameIdx = idx;
+      document.getElementById('delete-game-pass-inp').value = '';
+      document.getElementById('delete-game-modal').classList.add('open');
+    }
+
+    function closeDeleteGameModal() {
+      pendingDeleteGameIdx = null;
+      document.getElementById('delete-game-modal').classList.remove('open');
+    }
+
+    async function confirmDeleteExtraGame() {
+      const pwd = document.getElementById('delete-game-pass-inp').value.trim();
+      if (pwd !== PRIVATE_LINES_PASSWORD) {
+        showToast('የተሳሳተ ፓስዎርድ! ጌሙ አልተደለተም።', 'error');
+        return;
+      }
+      if (pendingDeleteGameIdx !== null && extraGames[pendingDeleteGameIdx]) {
+        extraGames.splice(pendingDeleteGameIdx, 1);
+        renderLobbyGames();
+        renderAdminExtraGamesList();
+        await pushToCloud();
+        showToast('ጌሙ ተደልቷል (Deleted)!', 'success');
+      }
+      closeDeleteGameModal();
     }
 
     // --- STRICT ADMIN ACCESS ---
@@ -2754,7 +3176,7 @@
       setTimeout(() => { blankTaps = 0; }, 2500);
     }
 
-    function unlockAdminPage() {
+    async function unlockAdminPage() {
       if (!currentUser || currentUser.phone !== ADMIN_PHONE || currentUser.name !== ADMIN_NAME) {
         document.getElementById('admin-pass-modal').classList.remove('open');
         showToast('ይህ የአድሚን ቦታ ለእርስዎ አልተፈቀደም!', 'error');
@@ -2766,8 +3188,10 @@
         document.getElementById('admin-page').style.display = 'block';
         document.getElementById('lines-lock-screen').style.display = 'block';
         document.getElementById('lines-unlocked-area').style.display = 'none';
+        await syncFromCloud(false);
         loadAdminBankFields();
         renderAdminTxs();
+        renderAdminExtraGamesList();
         renderProfitDashboard();
         renderChats();
       } else {
@@ -2797,18 +3221,18 @@
       `).join('');
     }
 
-    function saveAdminLines() {
-      localStorage.setItem('enat_lines_v4', JSON.stringify(adminLines));
+    async function saveAdminLines() {
+      await pushToCloud();
       showToast('150 መስመሮች ተቀምጠዋል', 'success');
     }
 
-    function shuffleAdminLines() {
+    async function shuffleAdminLines() {
       for (let i = adminLines.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [adminLines[i], adminLines[j]] = [adminLines[j], adminLines[i]];
       }
-      localStorage.setItem('enat_lines_v4', JSON.stringify(adminLines));
       renderAdminLinesGrid();
+      await pushToCloud();
       showToast('መስመሮቹ ተደባልቀዋል', 'success');
     }
 
@@ -2819,7 +3243,7 @@
       document.getElementById('admin-bank-num').value = info.num;
     }
 
-    function saveAdminBankAccount() {
+    async function saveAdminBankAccount() {
       const bank = document.getElementById('admin-bank-select').value;
       const owner = document.getElementById('admin-bank-owner').value.trim();
       const num = document.getElementById('admin-bank-num').value.trim();
@@ -2828,19 +3252,19 @@
         return;
       }
       bankAccounts[bank] = { owner, num };
-      localStorage.setItem('enat_banks_v4', JSON.stringify(bankAccounts));
       refreshSelectedBankDisplay();
+      await pushToCloud();
       showToast(`${bank} አካውንት ተቀምጧል!`, 'success');
     }
 
     function renderAdminTxs() {
-      transactions = JSON.parse(localStorage.getItem('enat_txs_v4') || '[]');
       const box = document.getElementById('admin-tx-list');
-      if (transactions.length === 0) {
-        box.innerHTML = '<p style="font-size:12px;color:var(--muted);">ምንም የክፍያ ጥያቄ የለም።</p>';
+      const incomingTxs = transactions.filter(tx => tx.userPhone !== ADMIN_PHONE);
+      if (incomingTxs.length === 0) {
+        box.innerHTML = '<p style="font-size:12px;color:var(--muted);">ከተጠቃሚዎች የተላከ የክፍያ ጥያቄ ገና የለም።</p>';
         return;
       }
-      box.innerHTML = transactions.map(tx => {
+      box.innerHTML = incomingTxs.map(tx => {
         const isRejected = tx.status === 'REJECTED';
         const statusColor = isRejected ? '#ef4444' : (tx.status === 'APPROVED' ? '#22c55e' : '#eab308');
         return `
@@ -2861,10 +3285,11 @@
       }).join('');
     }
 
-    function approveTx(id) {
+    async function approveTx(id) {
+      await syncFromCloud(false);
       const tx = transactions.find(t => t.id === id);
       if (!tx || tx.status !== 'PENDING') return;
-      const u = users.find(usr => usr.id === tx.userId);
+      const u = users.find(usr => usr.phone === tx.userPhone || usr.id === tx.userId);
 
       if (tx.type === 'DEPOSIT') {
         let bonus = 0;
@@ -2873,30 +3298,26 @@
           u.firstDepositDone = true;
         }
         if (u) {
-          u.balance += tx.amount + bonus;
-          u.bonusBalance = (u.bonusBalance || 0) + bonus;
+          u.balance = Number(u.balance || 0) + tx.amount + bonus;
+          u.bonusBalance = Number(u.bonusBalance || 0) + bonus;
           if (u.referredBy) {
             const inv = users.find(x => x.refCode === u.referredBy);
-            if (inv) inv.balance += Number((tx.amount * 0.10).toFixed(2));
+            if (inv) inv.balance = Number(inv.balance || 0) + Number((tx.amount * 0.10).toFixed(2));
           }
-          if (currentUser && currentUser.id === u.id) currentUser = u;
+          if (currentUser && currentUser.phone === u.phone) currentUser = u;
         }
         tx.status = 'APPROVED';
-        localStorage.setItem('enat_users_v4', JSON.stringify(users));
-        localStorage.setItem('enat_current_v4', JSON.stringify(currentUser));
-        localStorage.setItem('enat_txs_v4', JSON.stringify(transactions));
+        await pushToCloud();
         updateUI();
         renderUserTxs();
         renderAdminTxs();
-        showToast('Accept ተደርጓል!', 'success');
+        showToast('Accept ተደርጓል! ባላንሱ ወደ ተጠቃሚው ገብቷል።', 'success');
       } else {
-        if (u && u.balance >= tx.amount) {
-          u.balance -= tx.amount;
-          if (currentUser && currentUser.id === u.id) currentUser = u;
+        if (u && Number(u.balance || 0) >= tx.amount) {
+          u.balance = Number(u.balance) - tx.amount;
+          if (currentUser && currentUser.phone === u.phone) currentUser = u;
           tx.status = 'APPROVED';
-          localStorage.setItem('enat_users_v4', JSON.stringify(users));
-          localStorage.setItem('enat_current_v4', JSON.stringify(currentUser));
-          localStorage.setItem('enat_txs_v4', JSON.stringify(transactions));
+          await pushToCloud();
           updateUI();
           renderUserTxs();
           renderAdminTxs();
@@ -2907,11 +3328,12 @@
       }
     }
 
-    function rejectTx(id) {
+    async function rejectTx(id) {
+      await syncFromCloud(false);
       const tx = transactions.find(t => t.id === id);
       if (!tx || tx.status !== 'PENDING') return;
       tx.status = 'REJECTED';
-      localStorage.setItem('enat_txs_v4', JSON.stringify(transactions));
+      await pushToCloud();
       renderUserTxs();
       renderAdminTxs();
       showToast('Rejected ተደርጓል', 'info');
@@ -2928,7 +3350,7 @@
       document.getElementById('delete-tx-modal').classList.remove('open');
     }
 
-    function confirmDeleteTx() {
+    async function confirmDeleteTx() {
       const pwd = document.getElementById('delete-tx-pass-inp').value.trim();
       if (pwd !== PRIVATE_LINES_PASSWORD) {
         showToast('የተሳሳተ ፓስዎርድ!', 'error');
@@ -2936,7 +3358,7 @@
       }
       if (pendingDeleteTxId !== null) {
         transactions = transactions.filter(t => t.id !== pendingDeleteTxId);
-        localStorage.setItem('enat_txs_v4', JSON.stringify(transactions));
+        await pushToCloud();
         renderUserTxs();
         renderAdminTxs();
         showToast('መዝገቡ ተሰርዟል', 'success');
@@ -2945,7 +3367,7 @@
     }
 
     // --- INIT ---
-    window.onload = () => {
+    window.onload = async () => {
       refreshSelectedBankDisplay();
       if (currentUser) {
         document.getElementById('auth-screen').style.display = 'none';
@@ -2953,10 +3375,12 @@
         renderUserTxs();
       }
       renderLobbyGames();
+      renderAdminExtraGamesList();
       renderHistory();
       renderChats();
       renderProfitDashboard();
       setInterval(syncMasterGameTick, 60);
+      await syncFromCloud(false);
     };
   </script>
 </body>
