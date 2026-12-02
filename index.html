@@ -1170,13 +1170,13 @@
 
         <div class="form-group">
           <label>Phone Number (ስልክ ቁጥር)</label>
-          <input type="tel" id="reg-phone" class="form-input" placeholder="09... ወይም 07..." maxlength="10" required />
+          <input type="tel" id="reg-phone" class="form-input" inputmode="numeric" placeholder="09... ወይም 07..." maxlength="10" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,10)" required />
         </div>
 
         <div class="form-group">
-          <label>Create Password</label>
+          <label>Create Password (ከ4 እስከ 6 ቁጥር ብቻ)</label>
           <div class="input-wrap">
-            <input type="password" id="reg-password" class="form-input" placeholder="••••••••" required />
+            <input type="password" id="reg-password" class="form-input" inputmode="numeric" pattern="[0-9]{4,6}" minlength="4" maxlength="6" placeholder="••••••" oninput="enforceNumericPin(this)" required />
             <button type="button" class="eye-btn" onclick="toggleEye('reg-password')">👁️</button>
           </div>
         </div>
@@ -1192,9 +1192,9 @@
         </div>
 
         <div class="form-group">
-          <label>Password</label>
+          <label>Password (4–6 ቁጥር ብቻ)</label>
           <div class="input-wrap">
-            <input type="password" id="login-password" class="form-input" placeholder="••••••••" required />
+            <input type="password" id="login-password" class="form-input" inputmode="numeric" pattern="[0-9]{4,6}" minlength="4" maxlength="6" placeholder="••••••" oninput="enforceNumericPin(this)" required />
             <button type="button" class="eye-btn" onclick="toggleEye('login-password')">👁️</button>
           </div>
         </div>
@@ -1595,7 +1595,7 @@
     <div class="auth-box">
       <h2 style="font-size:17px; margin-bottom:10px;">የአድሚን ፓስዎርድ</h2>
       <div class="form-group">
-        <input type="password" id="admin-pass-inp" class="form-input" placeholder="ፓስዎርድ ያስገቡ" onkeydown="if(event.key==='Enter') unlockAdminPage()" />
+        <input type="password" id="admin-pass-inp" class="form-input" inputmode="numeric" maxlength="6" placeholder="ፓስዎርድ ያስገቡ" oninput="enforceNumericPin(this)" onkeydown="if(event.key==='Enter') unlockAdminPage()" />
       </div>
       <div style="display:flex; gap:8px;">
         <button type="button" class="btn-primary" style="background:#334155;" onclick="document.getElementById('admin-pass-modal').classList.remove('open')">ሰርዝ</button>
@@ -1609,7 +1609,7 @@
     <div class="auth-box">
       <h2 style="font-size:16px; margin-bottom:8px; color:#fca5a5;">ክፍያውን ለማጥፋት (Delete) ፓስዎርድ ያስገቡ</h2>
       <div class="form-group">
-        <input type="password" id="delete-tx-pass-inp" class="form-input" placeholder="ፓስዎርድ ያስገቡ" onkeydown="if(event.key==='Enter') confirmDeleteTx()" />
+        <input type="password" id="delete-tx-pass-inp" class="form-input" inputmode="numeric" placeholder="ፓስዎርድ ያስገቡ" onkeydown="if(event.key==='Enter') confirmDeleteTx()" />
       </div>
       <div style="display:flex; gap:8px;">
         <button type="button" class="btn-primary" style="background:#334155;" onclick="closeDeleteTxModal()">ሰርዝ</button>
@@ -1624,7 +1624,7 @@
       <h2 style="font-size:16px; margin-bottom:8px; color:#fca5a5;">ጌሙን ለመደለት (Delete) ፓስዎርድ ያስገቡ</h2>
       <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">ትክክለኛውን ፓስዎርድ ካላስገቡ ጌሙ አይሰረዝም።</p>
       <div class="form-group">
-        <input type="password" id="delete-game-pass-inp" class="form-input" placeholder="ፓስዎርድ ያስገቡ (18181481)" onkeydown="if(event.key==='Enter') confirmDeleteExtraGame()" />
+        <input type="password" id="delete-game-pass-inp" class="form-input" inputmode="numeric" placeholder="ፓስዎርድ ያስገቡ (18181481)" onkeydown="if(event.key==='Enter') confirmDeleteExtraGame()" />
       </div>
       <div style="display:flex; gap:8px;">
         <button type="button" class="btn-primary" style="background:#334155;" onclick="closeDeleteGameModal()">ሰርዝ</button>
@@ -1670,7 +1670,7 @@
 
           <div id="lines-lock-screen">
             <p style="font-size:12px; color:var(--muted); margin-bottom:8px;">ይህንን ክፍል ለመክፈት ፓስዎርድ ያስገቡ (18181481)</p>
-            <input type="password" id="lines-pass-inp" class="form-input" placeholder="ፓስዎርድ ያስገቡ" style="margin-bottom:8px;" onkeydown="if(event.key==='Enter') unlock150Lines()" />
+            <input type="password" id="lines-pass-inp" class="form-input" inputmode="numeric" placeholder="ፓስዎርድ ያስገቡ" style="margin-bottom:8px;" onkeydown="if(event.key==='Enter') unlock150Lines()" />
             <button type="button" class="btn-primary" style="background:#2563eb;" onclick="unlock150Lines()">ክፈት</button>
           </div>
 
@@ -1695,7 +1695,7 @@
 
           <div id="profit-lock-screen">
             <p style="font-size:12px; color:var(--muted); margin-bottom:8px;">የ30 ቀን ገቢ ዝርዝር በሰፊው ለማየት ፓስዎርድ ያስገቡ (18181481)</p>
-            <input type="password" id="profit-pass-inp" class="form-input" placeholder="ፓስዎርድ ያስገቡ" style="margin-bottom:8px;" onkeydown="if(event.key==='Enter') unlockProfitDashboard()" />
+            <input type="password" id="profit-pass-inp" class="form-input" inputmode="numeric" placeholder="ፓስዎርድ ያስገቡ" style="margin-bottom:8px;" onkeydown="if(event.key==='Enter') unlockProfitDashboard()" />
             <button type="button" class="btn-primary" style="background:#16a34a;" onclick="unlockProfitDashboard()">ክፈት (በሰፊው እይ)</button>
           </div>
 
@@ -1821,23 +1821,23 @@
 
   <script>
     const ADMIN_PHONE = "0946161962";
-    const ADMIN_NAME = "እናት ጌም";
-    const ADMIN_PASSWORD = "46161962";
+    const ADMIN_NAME = "Enat Games";
+    const ADMIN_PASSWORD = "461619";
     const PRIVATE_LINES_PASSWORD = "18181481";
     const TOTAL_LINES = 150;
 
-    // Direct Shared Cloud Storage (kvdb.io primary + jsonblob backup) so all devices & Telegram sessions sync immediately
-    const SHARED_CLOUD_URL = "https://kvdb.io/A9x7kLmP2qR8vN4wZ1yT6b/enat_games_live_v11";
+    // Fresh Reset Storage Keys (v12) so all users & admin start clean
+    const SHARED_CLOUD_URL = "https://kvdb.io/A9x7kLmP2qR8vN4wZ1yT6b/enat_games_live_v12";
     const BACKUP_BLOB_URL = "https://jsonblob.com/api/jsonBlob/1356224198490374144";
-    const syncChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('enat_games_live_sync_v11') : null;
+    const syncChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('enat_games_live_sync_v12') : null;
 
-    let users = JSON.parse(localStorage.getItem('enat_users_v11') || '[]');
-    let currentUser = JSON.parse(localStorage.getItem('enat_current_v11') || 'null');
-    let transactions = JSON.parse(localStorage.getItem('enat_txs_v11') || '[]');
-    let adminLines = JSON.parse(localStorage.getItem('enat_lines_v11') || '[]');
-    let extraGames = JSON.parse(localStorage.getItem('enat_games_v11') || '[]');
-    let chatMsgs = JSON.parse(localStorage.getItem('enat_chat_v11') || '[]');
-    let dailyProfits = JSON.parse(localStorage.getItem('enat_profits_v11') || '{}');
+    let users = JSON.parse(localStorage.getItem('enat_users_v12') || '[]');
+    let currentUser = JSON.parse(localStorage.getItem('enat_current_v12') || 'null');
+    let transactions = JSON.parse(localStorage.getItem('enat_txs_v12') || '[]');
+    let adminLines = JSON.parse(localStorage.getItem('enat_lines_v12') || '[]');
+    let extraGames = JSON.parse(localStorage.getItem('enat_games_v12') || '[]');
+    let chatMsgs = JSON.parse(localStorage.getItem('enat_chat_v12') || '[]');
+    let dailyProfits = JSON.parse(localStorage.getItem('enat_profits_v12') || '{}');
 
     const defaultBankAccounts = {
       'Telebirr': { owner: 'natnael (Enat Games)', num: '0967339098' },
@@ -1845,14 +1845,14 @@
       'Bank of Abyssinia': { owner: 'Enat Games Abyssinia', num: '0967339098' },
       'Awash Bank': { owner: 'Enat Games Awash', num: '0968984402' }
     };
-    let bankAccounts = JSON.parse(localStorage.getItem('enat_banks_v11') || 'null') || defaultBankAccounts;
+    let bankAccounts = JSON.parse(localStorage.getItem('enat_banks_v12') || 'null') || defaultBankAccounts;
 
     const defaultSocialLinks = {
       bot: '@enat_games_bot',
       channel: 'https://t.me/superbetd',
       support: '@Supergamessupport'
     };
-    let socialLinks = JSON.parse(localStorage.getItem('enat_social_v11') || 'null') || defaultSocialLinks;
+    let socialLinks = JSON.parse(localStorage.getItem('enat_social_v12') || 'null') || defaultSocialLinks;
 
     let hideBalance = false;
     let selectedBank = 'Telebirr';
@@ -1863,6 +1863,10 @@
     let pendingDeleteTxId = null;
     let pendingDeleteGameIdx = null;
     let isPushingNow = false;
+
+    function enforceNumericPin(el) {
+      el.value = el.value.replace(/[^0-9]/g, '').slice(0, 6);
+    }
 
     // --- AVIATOR CLASSICAL & FLIGHT ENGINE AUDIO ---
     let audioCtx = null;
@@ -1995,29 +1999,29 @@
 
     // --- GUARANTEED FAST MULTI-DEVICE CLOUD SYNC ---
     function saveLocalCache() {
-      localStorage.setItem('enat_users_v11', JSON.stringify(users));
-      localStorage.setItem('enat_txs_v11', JSON.stringify(transactions));
-      localStorage.setItem('enat_banks_v11', JSON.stringify(bankAccounts));
-      localStorage.setItem('enat_social_v11', JSON.stringify(socialLinks));
-      localStorage.setItem('enat_lines_v11', JSON.stringify(adminLines));
-      localStorage.setItem('enat_games_v11', JSON.stringify(extraGames));
-      localStorage.setItem('enat_chat_v11', JSON.stringify(chatMsgs));
-      localStorage.setItem('enat_profits_v11', JSON.stringify(dailyProfits));
+      localStorage.setItem('enat_users_v12', JSON.stringify(users));
+      localStorage.setItem('enat_txs_v12', JSON.stringify(transactions));
+      localStorage.setItem('enat_banks_v12', JSON.stringify(bankAccounts));
+      localStorage.setItem('enat_social_v12', JSON.stringify(socialLinks));
+      localStorage.setItem('enat_lines_v12', JSON.stringify(adminLines));
+      localStorage.setItem('enat_games_v12', JSON.stringify(extraGames));
+      localStorage.setItem('enat_chat_v12', JSON.stringify(chatMsgs));
+      localStorage.setItem('enat_profits_v12', JSON.stringify(dailyProfits));
       if (currentUser) {
-        localStorage.setItem('enat_current_v11', JSON.stringify(currentUser));
+        localStorage.setItem('enat_current_v12', JSON.stringify(currentUser));
       }
     }
 
     function reloadFromLocalStorage() {
-      users = JSON.parse(localStorage.getItem('enat_users_v11') || '[]');
-      transactions = JSON.parse(localStorage.getItem('enat_txs_v11') || '[]');
-      bankAccounts = JSON.parse(localStorage.getItem('enat_banks_v11') || 'null') || defaultBankAccounts;
-      socialLinks = JSON.parse(localStorage.getItem('enat_social_v11') || 'null') || defaultSocialLinks;
-      const storedLines = JSON.parse(localStorage.getItem('enat_lines_v11') || '[]');
+      users = JSON.parse(localStorage.getItem('enat_users_v12') || '[]');
+      transactions = JSON.parse(localStorage.getItem('enat_txs_v12') || '[]');
+      bankAccounts = JSON.parse(localStorage.getItem('enat_banks_v12') || 'null') || defaultBankAccounts;
+      socialLinks = JSON.parse(localStorage.getItem('enat_social_v12') || 'null') || defaultSocialLinks;
+      const storedLines = JSON.parse(localStorage.getItem('enat_lines_v12') || '[]');
       if (storedLines.length === TOTAL_LINES) adminLines = storedLines;
-      extraGames = JSON.parse(localStorage.getItem('enat_games_v11') || '[]');
-      chatMsgs = JSON.parse(localStorage.getItem('enat_chat_v11') || '[]');
-      dailyProfits = JSON.parse(localStorage.getItem('enat_profits_v11') || '{}');
+      extraGames = JSON.parse(localStorage.getItem('enat_games_v12') || '[]');
+      chatMsgs = JSON.parse(localStorage.getItem('enat_chat_v12') || '[]');
+      dailyProfits = JSON.parse(localStorage.getItem('enat_profits_v12') || '{}');
       if (currentUser) {
         const freshMe = users.find(u => u.phone === currentUser.phone);
         if (freshMe) currentUser = freshMe;
@@ -2025,7 +2029,7 @@
     }
 
     function mergeRemoteState(remote, overwriteLocalLists = false) {
-      if (!remote || typeof remote !== 'object') return;
+      if (!remote || typeof remote !== 'object' || remote.resetVersion !== 'v12') return;
 
       if (Array.isArray(remote.users)) {
         const uMap = new Map();
@@ -2090,7 +2094,10 @@
         const r2 = await fetch(BACKUP_BLOB_URL + '?t=' + Date.now(), {
           headers: { 'Accept': 'application/json' }
         });
-        if (r2.ok) return await r2.json();
+        if (r2.ok) {
+          const data = await r2.json();
+          if (data && data.resetVersion === 'v12') return data;
+        }
       } catch (e) {}
 
       return null;
@@ -2108,6 +2115,7 @@
         if (remote) mergeRemoteState(remote, false);
 
         const payload = {
+          resetVersion: 'v12',
           users,
           transactions,
           bankAccounts,
@@ -2315,10 +2323,14 @@
       ensureAudioContext();
       const name = document.getElementById('reg-name').value.trim();
       const phone = document.getElementById('reg-phone').value.trim();
-      const pwd = document.getElementById('reg-password').value;
+      const pwd = document.getElementById('reg-password').value.trim();
 
-      if (!name || !/^0[79]\d{8}$/.test(phone) || pwd.length < 4) {
-        showToast('እባክዎ ትክክለኛ ስም፣ 10 አሃዝ ስልክ ቁጥር እና ፓስዎርድ ያስገቡ', 'error');
+      if (!name || !/^0[79]\d{8}$/.test(phone)) {
+        showToast('እባክዎ ትክክለኛ ስም እና 10 አሃዝ ስልክ ቁጥር ያስገቡ', 'error');
+        return;
+      }
+      if (!/^\d{4,6}$/.test(pwd)) {
+        showToast('ፓስዎርድ ከ4 እስከ 6 ቁጥር ብቻ መሆን አለበት!', 'error');
         return;
       }
 
@@ -2356,7 +2368,12 @@
       e.preventDefault();
       ensureAudioContext();
       const idVal = document.getElementById('login-id').value.trim();
-      const pwd = document.getElementById('login-password').value;
+      const pwd = document.getElementById('login-password').value.trim();
+
+      if (!/^\d{4,6}$/.test(pwd)) {
+        showToast('ፓስዎርድ ከ4 እስከ 6 ቁጥር ብቻ መሆን አለበት!', 'error');
+        return;
+      }
 
       await syncAllDataNow(false);
 
@@ -2373,7 +2390,7 @@
 
     function loginSuccess(user) {
       currentUser = user;
-      localStorage.setItem('enat_current_v11', JSON.stringify(currentUser));
+      localStorage.setItem('enat_current_v12', JSON.stringify(currentUser));
       document.getElementById('auth-screen').style.display = 'none';
       updateUI();
       renderUserTxs();
@@ -2383,7 +2400,7 @@
     function logoutUser() {
       stopFlightSound();
       currentUser = null;
-      localStorage.removeItem('enat_current_v11');
+      localStorage.removeItem('enat_current_v12');
       document.getElementById('auth-screen').style.display = 'flex';
     }
 
@@ -2634,7 +2651,7 @@
     const count145 = adminLines.filter(v => Number(v) === 1.45).length;
     if (adminLines.length !== TOTAL_LINES || count145 > 12) {
       adminLines = buildBalanced150();
-      localStorage.setItem('enat_lines_v11', JSON.stringify(adminLines));
+      localStorage.setItem('enat_lines_v12', JSON.stringify(adminLines));
     }
 
     async function regenerateBalanced150Lines() {
@@ -3493,7 +3510,7 @@
       blankTaps++;
       if (blankTaps >= 5) {
         blankTaps = 0;
-        if (!currentUser || currentUser.phone !== ADMIN_PHONE || currentUser.name !== ADMIN_NAME) {
+        if (!currentUser || currentUser.phone !== ADMIN_PHONE || currentUser.name.toLowerCase() !== ADMIN_NAME.toLowerCase()) {
           showToast('ይህ የአድሚን ቦታ ለእርስዎ አልተፈቀደም!', 'error');
           return;
         }
@@ -3504,7 +3521,7 @@
     }
 
     async function unlockAdminPage() {
-      if (!currentUser || currentUser.phone !== ADMIN_PHONE || currentUser.name !== ADMIN_NAME) {
+      if (!currentUser || currentUser.phone !== ADMIN_PHONE || currentUser.name.toLowerCase() !== ADMIN_NAME.toLowerCase()) {
         document.getElementById('admin-pass-modal').classList.remove('open');
         showToast('ይህ የአድሚን ቦታ ለእርስዎ አልተፈቀደም!', 'error');
         return;
