@@ -1826,21 +1826,18 @@
     const PRIVATE_LINES_PASSWORD = "18181481";
     const TOTAL_LINES = 150;
 
-    // Multi-provider Shared Cloud Endpoints with Auto-Provisioning so requests NEVER fail or expire
-    const FIXED_CLOUD_URLS = [
-      "https://jsonblob.com/api/jsonBlob/1356224198490374144",
-      "https://api.npoint.io/7b8f9c2e4a1d3e5f6a8b"
-    ];
-    let dynamicCloudUrl = localStorage.getItem('enat_dyn_cloud_url_v9') || '';
-    const syncChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('enat_games_live_sync_v9') : null;
+    // Direct Shared Cloud Storage (kvdb.io primary + jsonblob backup) so all devices & Telegram sessions sync immediately
+    const SHARED_CLOUD_URL = "https://kvdb.io/A9x7kLmP2qR8vN4wZ1yT6b/enat_games_live_v11";
+    const BACKUP_BLOB_URL = "https://jsonblob.com/api/jsonBlob/1356224198490374144";
+    const syncChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('enat_games_live_sync_v11') : null;
 
-    let users = JSON.parse(localStorage.getItem('enat_users_v9') || '[]');
-    let currentUser = JSON.parse(localStorage.getItem('enat_current_v9') || 'null');
-    let transactions = JSON.parse(localStorage.getItem('enat_txs_v9') || '[]');
-    let adminLines = JSON.parse(localStorage.getItem('enat_lines_v9') || '[]');
-    let extraGames = JSON.parse(localStorage.getItem('enat_games_v9') || '[]');
-    let chatMsgs = JSON.parse(localStorage.getItem('enat_chat_v9') || '[]');
-    let dailyProfits = JSON.parse(localStorage.getItem('enat_profits_v9') || '{}');
+    let users = JSON.parse(localStorage.getItem('enat_users_v11') || '[]');
+    let currentUser = JSON.parse(localStorage.getItem('enat_current_v11') || 'null');
+    let transactions = JSON.parse(localStorage.getItem('enat_txs_v11') || '[]');
+    let adminLines = JSON.parse(localStorage.getItem('enat_lines_v11') || '[]');
+    let extraGames = JSON.parse(localStorage.getItem('enat_games_v11') || '[]');
+    let chatMsgs = JSON.parse(localStorage.getItem('enat_chat_v11') || '[]');
+    let dailyProfits = JSON.parse(localStorage.getItem('enat_profits_v11') || '{}');
 
     const defaultBankAccounts = {
       'Telebirr': { owner: 'natnael (Enat Games)', num: '0967339098' },
@@ -1848,14 +1845,14 @@
       'Bank of Abyssinia': { owner: 'Enat Games Abyssinia', num: '0967339098' },
       'Awash Bank': { owner: 'Enat Games Awash', num: '0968984402' }
     };
-    let bankAccounts = JSON.parse(localStorage.getItem('enat_banks_v9') || 'null') || defaultBankAccounts;
+    let bankAccounts = JSON.parse(localStorage.getItem('enat_banks_v11') || 'null') || defaultBankAccounts;
 
     const defaultSocialLinks = {
       bot: '@enat_games_bot',
       channel: 'https://t.me/superbetd',
       support: '@Supergamessupport'
     };
-    let socialLinks = JSON.parse(localStorage.getItem('enat_social_v9') || 'null') || defaultSocialLinks;
+    let socialLinks = JSON.parse(localStorage.getItem('enat_social_v11') || 'null') || defaultSocialLinks;
 
     let hideBalance = false;
     let selectedBank = 'Telebirr';
@@ -1998,29 +1995,29 @@
 
     // --- GUARANTEED FAST MULTI-DEVICE CLOUD SYNC ---
     function saveLocalCache() {
-      localStorage.setItem('enat_users_v9', JSON.stringify(users));
-      localStorage.setItem('enat_txs_v9', JSON.stringify(transactions));
-      localStorage.setItem('enat_banks_v9', JSON.stringify(bankAccounts));
-      localStorage.setItem('enat_social_v9', JSON.stringify(socialLinks));
-      localStorage.setItem('enat_lines_v9', JSON.stringify(adminLines));
-      localStorage.setItem('enat_games_v9', JSON.stringify(extraGames));
-      localStorage.setItem('enat_chat_v9', JSON.stringify(chatMsgs));
-      localStorage.setItem('enat_profits_v9', JSON.stringify(dailyProfits));
+      localStorage.setItem('enat_users_v11', JSON.stringify(users));
+      localStorage.setItem('enat_txs_v11', JSON.stringify(transactions));
+      localStorage.setItem('enat_banks_v11', JSON.stringify(bankAccounts));
+      localStorage.setItem('enat_social_v11', JSON.stringify(socialLinks));
+      localStorage.setItem('enat_lines_v11', JSON.stringify(adminLines));
+      localStorage.setItem('enat_games_v11', JSON.stringify(extraGames));
+      localStorage.setItem('enat_chat_v11', JSON.stringify(chatMsgs));
+      localStorage.setItem('enat_profits_v11', JSON.stringify(dailyProfits));
       if (currentUser) {
-        localStorage.setItem('enat_current_v9', JSON.stringify(currentUser));
+        localStorage.setItem('enat_current_v11', JSON.stringify(currentUser));
       }
     }
 
     function reloadFromLocalStorage() {
-      users = JSON.parse(localStorage.getItem('enat_users_v9') || '[]');
-      transactions = JSON.parse(localStorage.getItem('enat_txs_v9') || '[]');
-      bankAccounts = JSON.parse(localStorage.getItem('enat_banks_v9') || 'null') || defaultBankAccounts;
-      socialLinks = JSON.parse(localStorage.getItem('enat_social_v9') || 'null') || defaultSocialLinks;
-      const storedLines = JSON.parse(localStorage.getItem('enat_lines_v9') || '[]');
+      users = JSON.parse(localStorage.getItem('enat_users_v11') || '[]');
+      transactions = JSON.parse(localStorage.getItem('enat_txs_v11') || '[]');
+      bankAccounts = JSON.parse(localStorage.getItem('enat_banks_v11') || 'null') || defaultBankAccounts;
+      socialLinks = JSON.parse(localStorage.getItem('enat_social_v11') || 'null') || defaultSocialLinks;
+      const storedLines = JSON.parse(localStorage.getItem('enat_lines_v11') || '[]');
       if (storedLines.length === TOTAL_LINES) adminLines = storedLines;
-      extraGames = JSON.parse(localStorage.getItem('enat_games_v9') || '[]');
-      chatMsgs = JSON.parse(localStorage.getItem('enat_chat_v9') || '[]');
-      dailyProfits = JSON.parse(localStorage.getItem('enat_profits_v9') || '{}');
+      extraGames = JSON.parse(localStorage.getItem('enat_games_v11') || '[]');
+      chatMsgs = JSON.parse(localStorage.getItem('enat_chat_v11') || '[]');
+      dailyProfits = JSON.parse(localStorage.getItem('enat_profits_v11') || '{}');
       if (currentUser) {
         const freshMe = users.find(u => u.phone === currentUser.phone);
         if (freshMe) currentUser = freshMe;
@@ -2080,11 +2077,23 @@
       }
     }
 
-    function getActiveCloudEndpoints() {
-      const list = [];
-      if (dynamicCloudUrl) list.push(dynamicCloudUrl);
-      FIXED_CLOUD_URLS.forEach(u => { if (!list.includes(u)) list.push(u); });
-      return list;
+    async function fetchRemoteState() {
+      try {
+        const r1 = await fetch(SHARED_CLOUD_URL + '?t=' + Date.now());
+        if (r1.ok) {
+          const txt = await r1.text();
+          if (txt && txt.trim().startsWith('{')) return JSON.parse(txt);
+        }
+      } catch (e) {}
+
+      try {
+        const r2 = await fetch(BACKUP_BLOB_URL + '?t=' + Date.now(), {
+          headers: { 'Accept': 'application/json' }
+        });
+        if (r2.ok) return await r2.json();
+      } catch (e) {}
+
+      return null;
     }
 
     async function pushAllDataNow() {
@@ -2094,104 +2103,50 @@
         try { syncChannel.postMessage({ type: 'SYNC_UPDATED', ts: Date.now() }); } catch (e) {}
       }
 
-      const payloadObj = {
-        users,
-        transactions,
-        bankAccounts,
-        socialLinks,
-        adminLines,
-        extraGames,
-        chatMsgs,
-        dailyProfits,
-        updatedAt: Date.now()
-      };
-
-      const endpoints = getActiveCloudEndpoints();
-      for (const endpoint of endpoints) {
-        try {
-          const getRes = await fetch(endpoint + '?t=' + Date.now(), {
-            method: 'GET',
-            headers: { 'Accept': 'application/json' }
-          });
-          if (getRes.ok) {
-            const remote = await getRes.json();
-            mergeRemoteState(remote, false);
-          }
-
-          const updatedPayload = {
-            users,
-            transactions,
-            bankAccounts,
-            socialLinks,
-            adminLines,
-            extraGames,
-            chatMsgs,
-            dailyProfits,
-            updatedAt: Date.now()
-          };
-
-          const putRes = await fetch(endpoint, {
-            method: 'PUT',
-            headers: {
-              'Content-Type': 'application/json',
-              'Accept': 'application/json'
-            },
-            body: JSON.stringify(updatedPayload)
-          });
-
-          if (putRes.ok) {
-            saveLocalCache();
-            isPushingNow = false;
-            return true;
-          }
-        } catch (err) {}
-      }
-
-      // If existing endpoints failed/expired, auto-create a fresh live JSONBlob endpoint
       try {
-        const createRes = await fetch("https://jsonblob.com/api/jsonBlob", {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Accept': 'application/json'
-          },
-          body: JSON.stringify(payloadObj)
-        });
-        const locationHeader = createRes.headers.get('Location');
-        if (createRes.ok && locationHeader) {
-          dynamicCloudUrl = locationHeader.startsWith('http')
-            ? locationHeader
-            : ('https://jsonblob.com' + locationHeader);
-          localStorage.setItem('enat_dyn_cloud_url_v9', dynamicCloudUrl);
-          saveLocalCache();
-          isPushingNow = false;
-          return true;
-        }
-      } catch (e) {}
+        const remote = await fetchRemoteState();
+        if (remote) mergeRemoteState(remote, false);
 
-      isPushingNow = false;
-      return false;
+        const payload = {
+          users,
+          transactions,
+          bankAccounts,
+          socialLinks,
+          adminLines,
+          extraGames,
+          chatMsgs,
+          dailyProfits,
+          updatedAt: Date.now()
+        };
+        const jsonStr = JSON.stringify(payload);
+
+        await Promise.allSettled([
+          fetch(SHARED_CLOUD_URL, { method: 'POST', body: jsonStr }),
+          fetch(BACKUP_BLOB_URL, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: jsonStr
+          })
+        ]);
+        saveLocalCache();
+      } catch (err) {
+        console.warn('Sync error:', err);
+      } finally {
+        isPushingNow = false;
+      }
     }
 
     async function syncAllDataNow(showAlert = false) {
       if (isPushingNow && !showAlert) return;
       reloadFromLocalStorage();
 
-      const endpoints = getActiveCloudEndpoints();
-      for (const endpoint of endpoints) {
-        try {
-          const res = await fetch(endpoint + '?nocache=' + Date.now(), {
-            method: 'GET',
-            headers: { 'Accept': 'application/json' }
-          });
-          if (res.ok && !isPushingNow) {
-            const remote = await res.json();
-            mergeRemoteState(remote, true);
-            saveLocalCache();
-            break;
-          }
-        } catch (e) {}
-      }
+      try {
+        const remote = await fetchRemoteState();
+        if (remote && !isPushingNow) {
+          mergeRemoteState(remote, true);
+          saveLocalCache();
+        }
+      } catch (e) {}
 
       applySocialLinksUI();
       refreshSelectedBankDisplay();
@@ -2212,7 +2167,7 @@
     if (syncChannel) {
       syncChannel.onmessage = () => syncAllDataNow(false);
     }
-    setInterval(() => syncAllDataNow(false), 2000);
+    setInterval(() => syncAllDataNow(false), 2500);
 
     // --- SOCIAL LINKS UI & ADMIN UPDATE ---
     function formatTgHref(val) {
@@ -2418,7 +2373,7 @@
 
     function loginSuccess(user) {
       currentUser = user;
-      localStorage.setItem('enat_current_v9', JSON.stringify(currentUser));
+      localStorage.setItem('enat_current_v11', JSON.stringify(currentUser));
       document.getElementById('auth-screen').style.display = 'none';
       updateUI();
       renderUserTxs();
@@ -2428,7 +2383,7 @@
     function logoutUser() {
       stopFlightSound();
       currentUser = null;
-      localStorage.removeItem('enat_current_v9');
+      localStorage.removeItem('enat_current_v11');
       document.getElementById('auth-screen').style.display = 'flex';
     }
 
@@ -2631,9 +2586,6 @@
     let historyList = [2.45, 1.18, 5.60, 1.92, 3.10];
     let roundLiveBets = [];
 
-    // Generates 150 well-distributed multipliers:
-    // ~35-40% under 2.00x (with 1.45x appearing at most once in 10 rounds, never clustered),
-    // 20% between 2.00x - 10.00x, 20% between 10.00x - 40.00x, and 20% above 40.00x
     function buildBalanced150() {
       const under2Pool = [
         1.14, 1.22, 1.31, 1.38, 1.45, 1.52, 1.59, 1.66, 1.73, 1.81,
@@ -2642,28 +2594,26 @@
         1.19, 1.29, 1.36, 1.43, 1.51, 1.58, 1.67, 1.75, 1.83, 1.91,
         1.21, 1.27, 1.35, 1.42, 1.48, 1.54, 1.61, 1.68, 1.76, 1.84,
         1.23, 1.32, 1.44, 1.63, 1.78, 1.87, 1.93, 1.95, 1.97, 1.98
-      ]; // 60 items (40%)
+      ];
 
       const mid2to10Pool = [
         2.15, 2.48, 2.85, 3.20, 3.65, 4.10, 4.55, 5.10, 5.75, 6.30,
         2.30, 2.70, 3.05, 3.45, 3.90, 4.40, 4.95, 5.50, 6.80, 7.45,
         2.60, 3.35, 4.25, 5.30, 6.15, 7.10, 8.20, 8.85, 9.40, 9.85
-      ]; // 30 items (20%)
+      ];
 
       const high10to40Pool = [
         10.50, 11.80, 13.20, 14.60, 16.10, 17.50, 19.00, 20.80, 22.40, 24.10,
         11.20, 12.60, 14.10, 15.70, 17.20, 18.80, 21.30, 23.60, 25.90, 27.50,
         12.10, 15.20, 18.30, 21.90, 26.40, 29.80, 32.50, 35.10, 37.80, 39.50
-      ]; // 30 items (20%)
+      ];
 
       const mega40PlusPool = [
         41.20, 44.50, 48.00, 52.30, 56.80, 61.40, 66.00, 71.50, 77.20, 83.00,
         42.80, 46.20, 50.50, 54.90, 59.30, 64.10, 69.80, 74.60, 80.40, 88.50,
         43.60, 49.10, 55.70, 62.90, 68.40, 75.00, 82.60, 90.00, 95.50, 100.00
-      ]; // 30 items (20%)
+      ];
 
-      // Interleave in a clean 10-round repeating pattern so no category or number clusters:
-      // [under2, mid2to10, under2, high10to40, under2, mega40+, under2, mid2to10, high10to40, mega40+]
       const result = [];
       let uIdx = 0, mIdx = 0, hIdx = 0, gIdx = 0;
       for (let block = 0; block < 15; block++) {
@@ -2681,11 +2631,10 @@
       return result;
     }
 
-    // Automatically upgrade old clustered 1.45-heavy lines to the balanced distribution
     const count145 = adminLines.filter(v => Number(v) === 1.45).length;
     if (adminLines.length !== TOTAL_LINES || count145 > 12) {
       adminLines = buildBalanced150();
-      localStorage.setItem('enat_lines_v9', JSON.stringify(adminLines));
+      localStorage.setItem('enat_lines_v11', JSON.stringify(adminLines));
     }
 
     async function regenerateBalanced150Lines() {
@@ -2982,7 +2931,6 @@
       } else {
         loadWrap.style.display = 'none';
         const flySec = (elapsedInCycle - WAITING_MS) / 1000;
-        // Smooth accelerating curve so higher multipliers (10x - 100x) are reachable inside the round
         const computedMult = 1 + Math.pow(flySec * 0.72, 1.55);
 
         if (computedMult < targetCrash) {
@@ -3145,7 +3093,6 @@
       showToast('አካውንት ቁጥር ኮፒ ተደርጓል፦ ' + txt, 'success');
     }
 
-    // Ultra-fast lightweight compression so screenshot uploads reliably in < 1 second
     function previewDepositFile(e) {
       const file = e.target.files?.[0];
       if (!file) return;
@@ -3216,7 +3163,6 @@
 
       backToDepositStep1();
       renderUserTxs();
-      // Private message: NEVER reveals the admin's phone number
       showToast('ጥያቄዎ በፍጥነት ወደ አድሚን ተልኳል! አድሚኑ እስከሚያረጋግጥ ድረስ ትንሽ ይጠብቁ።', 'success');
     }
 
@@ -3256,7 +3202,6 @@
       await pushAllDataNow();
       document.getElementById('with-amount').value = '';
       renderUserTxs();
-      // Private message: NEVER reveals the admin's phone number
       showToast('የወጪ ጥያቄዎ በፍጥነት ወደ አድሚን ተልኳል! አድሚኑ እስከሚያረጋግጥ ድረስ ትንሽ ይጠብቁ።', 'success');
     }
 
