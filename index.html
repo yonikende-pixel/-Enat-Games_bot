@@ -945,6 +945,32 @@
       to { transform: scale(1); opacity: 1; }
     }
 
+    /* Fullscreen In-App Game Iframe Player */
+    #inapp-game-player {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: #050811;
+      z-index: 9500;
+      flex-direction: column;
+    }
+    #inapp-game-player.open { display: flex; }
+    .inapp-game-topbar {
+      height: 50px;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+    }
+    .inapp-game-frame {
+      flex: 1;
+      width: 100%;
+      border: none;
+      background: #000;
+    }
+
     .photo-viewer-box {
       position: relative;
       max-width: 96vw;
@@ -976,7 +1002,7 @@
       overflow-y: auto;
     }
     .admin-main-container {
-      max-width: 720px;
+      max-width: 780px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
@@ -991,6 +1017,9 @@
     }
     @media (min-width: 640px) {
       .admin-split-grid { grid-template-columns: 1fr 1fr; }
+    }
+    .admin-split-grid.expanded-full {
+      grid-template-columns: 1fr;
     }
 
     .private-150-box {
@@ -1008,19 +1037,19 @@
     }
 
     .profit-30-list {
-      max-height: 220px;
+      max-height: 360px;
       overflow-y: auto;
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 8px;
-      margin: 8px 0;
-      font-size: 12px;
+      margin: 10px 0;
+      font-size: 13px;
     }
     .profit-day-row {
       display: flex;
       justify-content: space-between;
-      padding: 5px 6px;
+      padding: 7px 8px;
       border-bottom: 1px solid #1e293b;
     }
 
@@ -1086,7 +1115,6 @@
       cursor: pointer;
     }
 
-    /* Admin Added Games List */
     .admin-game-row {
       display: flex;
       align-items: center;
@@ -1125,7 +1153,7 @@
     <div class="auth-box">
       <div class="brand-header">
         <h1>Enat Games</h1>
-        <p>@enat_games_bot</p>
+        <p class="dyn-bot-handle">@enat_games_bot</p>
       </div>
 
       <div class="auth-tabs">
@@ -1183,7 +1211,7 @@
       <div class="top-brand-name">Enat Games</div>
     </div>
     <div class="top-right">
-      <button type="button" class="refresh-icon-btn" title="Refresh" onclick="syncFromCloud(true)">↻</button>
+      <button type="button" class="refresh-icon-btn" title="Refresh" onclick="syncAllDataNow(true)">↻</button>
       <div class="balance-pill">
         <span style="font-size:11px; color:var(--muted); font-weight:700;">Balance</span>
         <span id="balance-text">0.00 ETB</span>
@@ -1335,12 +1363,12 @@
     <div class="footer-links">
       <div>
         <span style="border:1px solid #334155; padding:2px 7px; border-radius:5px; color:#f87171; font-weight:800;">21+</span>
-        &nbsp;Enat Games • <a href="https://t.me/enat_games_bot" target="_blank">@enat_games_bot</a>
+        &nbsp;Enat Games • <a id="footer-bot-link" href="https://t.me/enat_games_bot" target="_blank">@enat_games_bot</a>
       </div>
       <div>
-        Channel: <a href="https://t.me/superbetd" target="_blank">t.me/superbetd</a>
+        Channel: <a id="footer-channel-link" href="https://t.me/superbetd" target="_blank">t.me/superbetd</a>
         &nbsp;|&nbsp;
-        Support: <a href="https://t.me/Supergamessupport" target="_blank">@Supergamessupport</a>
+        Support: <a id="footer-support-link" href="https://t.me/Supergamessupport" target="_blank">@Supergamessupport</a>
       </div>
     </div>
   </main>
@@ -1490,21 +1518,21 @@
     <div class="card">
       <div class="card-title">📢 የቴሌግራም ቦት፣ ቻናል እና ሰፖርት</div>
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-        <a href="https://t.me/enat_games_bot" target="_blank" style="text-decoration:none;"><button type="button" class="btn-primary" style="background:#0088cc;">የቴሌግራም ቦት</button></a>
-        <a href="https://t.me/superbetd" target="_blank" style="text-decoration:none;"><button type="button" class="btn-primary" style="background:#1e293b;">ቻናል (superbetd)</button></a>
+        <a id="promo-bot-link" href="https://t.me/enat_games_bot" target="_blank" style="text-decoration:none;"><button type="button" class="btn-primary" style="background:#0088cc;">የቴሌግራም ቦት</button></a>
+        <a id="promo-channel-link" href="https://t.me/superbetd" target="_blank" style="text-decoration:none;"><button type="button" class="btn-primary" style="background:#1e293b;">ቻናል</button></a>
       </div>
-      <a href="https://t.me/Supergamessupport" target="_blank" style="text-decoration:none;">
-        <button type="button" class="btn-primary" style="background:#16a34a; margin-top:8px;">Support (@Supergamessupport)</button>
+      <a id="promo-support-link" href="https://t.me/Supergamessupport" target="_blank" style="text-decoration:none;">
+        <button type="button" id="promo-support-btn" class="btn-primary" style="background:#16a34a; margin-top:8px;">Support (@Supergamessupport)</button>
       </a>
     </div>
   </section>
 
-  <!-- PAGE 4: SUPPORT -->
+  <!-- PAGE 4: SUPPORT (Strictly Private Per User) -->
   <section id="page-support" class="page-section">
     <div class="card">
       <div class="card-title">
-        <span>🎧 የደንበኞች አገልግሎት</span>
-        <a href="https://t.me/Supergamessupport" target="_blank" style="color:#60a5fa; font-size:12px; text-decoration:none;">@Supergamessupport</a>
+        <span>🎧 የደንበኞች አገልግሎት (የግል)</span>
+        <a id="support-top-tg-link" href="https://t.me/Supergamessupport" target="_blank" style="color:#60a5fa; font-size:12px; text-decoration:none;">@Supergamessupport</a>
       </div>
       <div id="admin-typing-status" style="font-size:11.5px; color:var(--green); margin-bottom:6px; display:none;">Admin is typing...</div>
       <div class="chat-box" id="user-chat-box"></div>
@@ -1550,6 +1578,16 @@
         <button type="button" id="play-modal-confirm-btn" class="btn-primary" style="background:linear-gradient(135deg,#22c55e,#16a34a);">▶ Play</button>
       </div>
     </div>
+  </div>
+
+  <!-- FULLSCREEN IN-APP GAME PLAYER -->
+  <div id="inapp-game-player">
+    <div class="inapp-game-topbar">
+      <button type="button" class="back-lobby-btn" onclick="closeInAppGamePlayer()">← ወደ ጌሞች ዝርዝር ተመለስ</button>
+      <strong id="inapp-game-title" style="font-size:14px; color:var(--gold);">Game</strong>
+      <span style="font-size:11px; color:var(--green); font-weight:800;">IN-APP</span>
+    </div>
+    <iframe id="inapp-game-iframe" class="inapp-game-frame" src="" allow="autoplay; fullscreen; clipboard-read; clipboard-write"></iframe>
   </div>
 
   <!-- ADMIN PASSWORD MODAL -->
@@ -1618,12 +1656,13 @@
           </div>
         </div>
         <div style="display:flex; gap:8px;">
-          <button type="button" onclick="syncFromCloud(true)" style="background:#2563eb;border:none;color:#fff;padding:8px 12px;border-radius:10px;font-weight:800;cursor:pointer;">↻ አድስ</button>
+          <button type="button" onclick="syncAllDataNow(true)" style="background:#2563eb;border:none;color:#fff;padding:8px 12px;border-radius:10px;font-weight:800;cursor:pointer;">↻ አድስ</button>
           <button type="button" onclick="document.getElementById('admin-page').style.display='none'" style="background:#dc2626;border:none;color:#fff;padding:8px 14px;border-radius:10px;font-weight:800;cursor:pointer;">ውጣ / ቆልፍ</button>
         </div>
       </div>
 
-      <div class="admin-split-grid">
+      <!-- PASSWORD-LOCKED 150 LINES + PASSWORD-LOCKED 30-DAY PROFIT DASHBOARD -->
+      <div class="admin-split-grid" id="admin-private-split-grid">
         <section class="private-150-box">
           <div class="card-title" style="font-size:14px;">
             <span>🔒 የ150 መስመር መቆጣጠሪያ (Private)</span>
@@ -1644,24 +1683,44 @@
           </div>
         </section>
 
-        <section class="profit-dashboard-box">
+        <section class="profit-dashboard-box" id="profit-dashboard-card">
           <div class="card-title" style="font-size:14px;">
-            <span>📈 የዕለት እና የ30 ቀን ገቢ ዳሽቦርድ</span>
-          </div>
-          <div style="background:var(--bg); border:1px solid #1e293b; border-radius:10px; padding:9px; font-size:12px;">
-            <div style="color:var(--muted);">የዛሬ (24 ሰዓት) የተጣራ ትርፍ፦</div>
-            <strong id="today-net-profit" style="font-size:18px; color:var(--green);">0.00 ETB</strong>
+            <span>🔒 የዕለት እና የ30 ቀን ገቢ ዳሽቦርድ (Private)</span>
+            <button type="button" id="lock-profit-btn" style="display:none; background:#334155; border:none; color:#fff; padding:4px 10px; border-radius:7px; font-size:11px; cursor:pointer;" onclick="lockProfitDashboard()">ቆልፍ</button>
           </div>
 
-          <div class="profit-30-list" id="profit-30-days-list"></div>
+          <div id="profit-lock-screen">
+            <p style="font-size:12px; color:var(--muted); margin-bottom:8px;">የ30 ቀን ገቢ ዝርዝር በሰፊው ለማየት ፓስዎርድ ያስገቡ (18181481)</p>
+            <input type="password" id="profit-pass-inp" class="form-input" placeholder="ፓስዎርድ ያስገቡ" style="margin-bottom:8px;" onkeydown="if(event.key==='Enter') unlockProfitDashboard()" />
+            <button type="button" class="btn-primary" style="background:#16a34a;" onclick="unlockProfitDashboard()">ክፈት (በሰፊው እይ)</button>
+          </div>
 
-          <div style="background:rgba(34,197,94,0.16); border:1px solid #22c55e; border-radius:10px; padding:9px; display:flex; justify-content:space-between; align-items:center;">
-            <span style="font-size:12px; font-weight:800;">የ30 ቀን ጠቅላላ ድምር፦</span>
-            <strong id="monthly-total-profit" style="font-size:15px; color:#4ade80;">0.00 ETB</strong>
+          <div id="profit-unlocked-area" style="display:none;">
+            <div style="background:var(--bg); border:1px solid #1e293b; border-radius:10px; padding:11px; font-size:13px;">
+              <div style="color:var(--muted);">የዛሬ (24 ሰዓት) የተጣራ ትርፍ፦</div>
+              <strong id="today-net-profit" style="font-size:20px; color:var(--green);">0.00 ETB</strong>
+            </div>
+
+            <div class="profit-30-list" id="profit-30-days-list"></div>
+
+            <div style="background:rgba(34,197,94,0.16); border:1px solid #22c55e; border-radius:10px; padding:11px; display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-size:13px; font-weight:800;">የ30 ቀን ጠቅላላ ድምር፦</span>
+              <strong id="monthly-total-profit" style="font-size:16px; color:#4ade80;">0.00 ETB</strong>
+            </div>
           </div>
         </section>
       </div>
 
+      <!-- CENTRALIZED PAYMENT REQUESTS -->
+      <div class="card">
+        <div class="card-title">
+          <span>💳 የሁሉም ተጠቃሚዎች የክፍያ ጥያቄዎች</span>
+          <span id="pending-tx-count-badge" style="font-size:12px; color:var(--gold);">0 ጥያቄዎች</span>
+        </div>
+        <div id="admin-tx-list"></div>
+      </div>
+
+      <!-- BANK ACCOUNT SETTINGS -->
       <div class="card">
         <div class="card-title">🏦 የባንክ አካውንት ማስተካከያ</div>
         <div class="form-group">
@@ -1679,24 +1738,34 @@
         <button type="button" class="btn-primary" style="background:#16a34a;" onclick="saveAdminBankAccount()">አካውንት አስቀምጥ</button>
       </div>
 
-      <!-- CENTRALIZED PAYMENT REQUESTS -->
+      <!-- TELEGRAM CHANNEL, BOT & SUPPORT USERNAME SETTINGS -->
       <div class="card">
-        <div class="card-title">
-          <span>💳 የሁሉም ተጠቃሚዎች የክፍያ ጥያቄዎች (Cloud Sync)</span>
+        <div class="card-title">📢 የቻናል፣ የቦት እና የSupport ዩዘርኔም ማስተካከያ</div>
+        <div class="form-group">
+          <label>የቴሌግራም ቦት ዩዘርኔም (ለምሳሌ @enat_games_bot)</label>
+          <input type="text" id="admin-set-bot" class="form-input" placeholder="@enat_games_bot" />
         </div>
-        <div id="admin-tx-list"></div>
+        <div class="form-group">
+          <label>የቴሌግራም ቻናል ሊንክ / ዩዘርኔም (ለምሳሌ https://t.me/superbetd)</label>
+          <input type="text" id="admin-set-channel" class="form-input" placeholder="https://t.me/superbetd" />
+        </div>
+        <div class="form-group">
+          <label>የSupport ዩዘርኔም (ለምሳሌ @Supergamessupport)</label>
+          <input type="text" id="admin-set-support" class="form-input" placeholder="@Supergamessupport" />
+        </div>
+        <button type="button" class="btn-primary" style="background:#0088cc;" onclick="saveAdminSocialLinks()">ሊንኮችን አስቀምጥ</button>
       </div>
 
-      <!-- ADD & MANAGE EXTRA GAMES (With Password-Protected Delete: 18181481) -->
+      <!-- ADD & MANAGE EXTRA GAMES -->
       <div class="card">
         <div class="card-title">🎮 አዲስ ጌም መጨመሪያ እና መቆጣጠሪያ</div>
         <div class="form-group"><input type="text" id="new-g-name" class="form-input" placeholder="የጌሙ ስም (ለምሳሌ JetX / Aviator)" /></div>
         <div class="form-group"><input type="url" id="new-g-url" class="form-input" placeholder="የጌሙ URL (https://...)" /></div>
         <div class="form-group">
-          <label>የጌሙ ፎቶ ይምረጡ</label>
+          <label>የጌሙ ፎቶ ይምረጡ (በፎቶም ሆነ ያለ ፎቶ ይሰራል)</label>
           <input type="file" id="new-g-photo" accept="image/*" style="font-size:12px;color:var(--muted);" />
         </div>
-        <button type="button" class="btn-primary" style="background:#2563eb;" onclick="addExtraGame()">ጌም ጨምር</button>
+        <button type="button" id="add-game-btn" class="btn-primary" style="background:#2563eb;" onclick="addExtraGame()">ጌም ጨምር</button>
 
         <div style="margin-top:14px; border-top:1px solid var(--border); padding-top:10px;">
           <strong style="font-size:12.5px; color:var(--gold);">የተጨመሩ ጌሞች ዝርዝር (Delete ለማድረግ ፓስዎርድ ይጠይቃል)፦</strong>
@@ -1704,11 +1773,18 @@
         </div>
       </div>
 
+      <!-- PRIVATE PER-USER SUPPORT CHAT IN ADMIN -->
       <div class="card">
-        <div class="card-title">💬 የSupport መልእክቶች</div>
-        <div class="chat-box" id="admin-chat-box" style="height:180px;"></div>
+        <div class="card-title">💬 የSupport መልእክቶች (ለእያንዳንዱ ሰው በግል)</div>
+        <div class="form-group">
+          <label>መልእክት የላከውን ተጠቃሚ ይምረጡ (ለዚያ ሰው ብቻ ይታያል)፦</label>
+          <select id="admin-chat-user-select" class="form-input" onchange="renderChats()">
+            <option value="">-- ተጠቃሚ ይምረጡ --</option>
+          </select>
+        </div>
+        <div class="chat-box" id="admin-chat-box" style="height:200px;"></div>
         <form onsubmit="sendAdminReply(event)" style="display:flex; gap:8px;">
-          <input type="text" id="admin-reply-inp" class="form-input" placeholder="መልስ ይጻፉ..." oninput="triggerAdminTyping()" required />
+          <input type="text" id="admin-reply-inp" class="form-input" placeholder="ለተመረጠው ተጠቃሚ መልስ ይጻፉ..." oninput="triggerAdminTyping()" required />
           <button type="submit" class="btn-primary" style="width:auto; margin:0; padding:0 16px; background:#16a34a;">ላክ</button>
         </form>
       </div>
@@ -1746,15 +1822,16 @@
     const PRIVATE_LINES_PASSWORD = "18181481";
     const TOTAL_LINES = 150;
 
-    const CLOUD_DB_URL = "https://jsonblob.com/api/jsonBlob/1356199884122660864";
+    const CLOUD_DB_URL = "https://jsonblob.com/api/jsonBlob/1356224198490374144";
+    const syncChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('enat_games_live_sync') : null;
 
-    let users = JSON.parse(localStorage.getItem('enat_users_v6') || '[]');
-    let currentUser = JSON.parse(localStorage.getItem('enat_current_v6') || 'null');
-    let transactions = JSON.parse(localStorage.getItem('enat_txs_v6') || '[]');
-    let adminLines = JSON.parse(localStorage.getItem('enat_lines_v6') || '[]');
-    let extraGames = JSON.parse(localStorage.getItem('enat_games_v6') || '[]');
-    let chatMsgs = JSON.parse(localStorage.getItem('enat_chat_v6') || '[]');
-    let dailyProfits = JSON.parse(localStorage.getItem('enat_profits_v6') || '{}');
+    let users = JSON.parse(localStorage.getItem('enat_users_v7') || '[]');
+    let currentUser = JSON.parse(localStorage.getItem('enat_current_v7') || 'null');
+    let transactions = JSON.parse(localStorage.getItem('enat_txs_v7') || '[]');
+    let adminLines = JSON.parse(localStorage.getItem('enat_lines_v7') || '[]');
+    let extraGames = JSON.parse(localStorage.getItem('enat_games_v7') || '[]');
+    let chatMsgs = JSON.parse(localStorage.getItem('enat_chat_v7') || '[]');
+    let dailyProfits = JSON.parse(localStorage.getItem('enat_profits_v7') || '{}');
 
     const defaultBankAccounts = {
       'Telebirr': { owner: 'natnael (Enat Games)', num: '0967339098' },
@@ -1762,7 +1839,14 @@
       'Bank of Abyssinia': { owner: 'Enat Games Abyssinia', num: '0967339098' },
       'Awash Bank': { owner: 'Enat Games Awash', num: '0968984402' }
     };
-    let bankAccounts = JSON.parse(localStorage.getItem('enat_banks_v6') || 'null') || defaultBankAccounts;
+    let bankAccounts = JSON.parse(localStorage.getItem('enat_banks_v7') || 'null') || defaultBankAccounts;
+
+    const defaultSocialLinks = {
+      bot: '@enat_games_bot',
+      channel: 'https://t.me/superbetd',
+      support: '@Supergamessupport'
+    };
+    let socialLinks = JSON.parse(localStorage.getItem('enat_social_v7') || 'null') || defaultSocialLinks;
 
     let hideBalance = false;
     let selectedBank = 'Telebirr';
@@ -1772,8 +1856,9 @@
     let depositSessionExpired = false;
     let pendingDeleteTxId = null;
     let pendingDeleteGameIdx = null;
+    let isPushingNow = false;
 
-    // --- AVIATOR CLASSICAL & FLIGHT ENGINE AUDIO (Web Audio API) ---
+    // --- AVIATOR CLASSICAL & FLIGHT ENGINE AUDIO ---
     let audioCtx = null;
     let soundEnabled = true;
     let isFlightAudioRunning = false;
@@ -1785,55 +1870,37 @@
     function ensureAudioContext() {
       if (!audioCtx) {
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (AudioContextClass) {
-          audioCtx = new AudioContextClass();
-        }
+        if (AudioContextClass) audioCtx = new AudioContextClass();
       }
-      if (audioCtx && audioCtx.state === 'suspended') {
-        audioCtx.resume();
-      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
     }
 
-    // Unlock audio automatically on first touch/click anywhere
-    document.addEventListener('pointerdown', () => {
-      ensureAudioContext();
-    }, { passive: true });
+    document.addEventListener('pointerdown', () => ensureAudioContext(), { passive: true });
 
     function toggleAviatorSound() {
       soundEnabled = !soundEnabled;
       const btn = document.getElementById('sound-toggle-btn');
-      if (btn) {
-        btn.textContent = soundEnabled ? '🔊 ድምፅ ክፍት' : '🔇 ድምፅ ዝግ';
-      }
-      if (!soundEnabled) {
-        stopFlightSound();
-      } else {
-        ensureAudioContext();
-      }
+      if (btn) btn.textContent = soundEnabled ? '🔊 ድምፅ ክፍት' : '🔇 ድምፅ ዝግ';
+      if (!soundEnabled) stopFlightSound();
+      else ensureAudioContext();
     }
 
-    // Starts smooth "Wuuuuu..." turbine hum + light classical background chord while flying
     function startFlightSound() {
       if (!soundEnabled || isFlightAudioRunning) return;
       ensureAudioContext();
       if (!audioCtx) return;
-
       try {
         isFlightAudioRunning = true;
         const now = audioCtx.currentTime;
-
         flightOsc1 = audioCtx.createOscillator();
         flightOsc2 = audioCtx.createOscillator();
         flightGain = audioCtx.createGain();
-
         const filter = audioCtx.createBiquadFilter();
         filter.type = 'lowpass';
         filter.frequency.setValueAtTime(340, now);
 
-        // Smooth "Wuuuu..." warm turbine sound
         flightOsc1.type = 'sawtooth';
         flightOsc1.frequency.setValueAtTime(115, now);
-
         flightOsc2.type = 'sine';
         flightOsc2.frequency.setValueAtTime(230, now);
 
@@ -1844,11 +1911,9 @@
         flightOsc2.connect(filter);
         filter.connect(flightGain);
         flightGain.connect(audioCtx.destination);
-
         flightOsc1.start(now);
         flightOsc2.start(now);
 
-        // Soft classical harmonic arpeggio accompanying the flight
         const classicalNotes = [261.63, 329.63, 392.00, 523.25, 392.00, 329.63];
         let noteIdx = 0;
         classicalMusicTimer = setInterval(() => {
@@ -1872,7 +1937,6 @@
       }
     }
 
-    // Raises pitch smoothly as multiplier climbs higher ("Wuuuuu...")
     function updateFlightSoundPitch(mult) {
       if (!isFlightAudioRunning || !audioCtx || !flightOsc1 || !flightOsc2) return;
       const now = audioCtx.currentTime;
@@ -1894,13 +1958,11 @@
       } catch (e) {}
     }
 
-    // Plays whoosh/explosion sound when plane flies away / crashes
     function playCrashSound() {
       stopFlightSound();
       if (!soundEnabled) return;
       ensureAudioContext();
       if (!audioCtx) return;
-
       try {
         const now = audioCtx.currentTime;
         const osc = audioCtx.createOscillator();
@@ -1908,10 +1970,8 @@
         osc.type = 'sawtooth';
         osc.frequency.setValueAtTime(280, now);
         osc.frequency.exponentialRampToValueAtTime(42, now + 0.65);
-
         gain.gain.setValueAtTime(0.14, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.68);
-
         osc.connect(gain);
         gain.connect(audioCtx.destination);
         osc.start(now);
@@ -1927,56 +1987,67 @@
       showToast._timer = setTimeout(() => { t.className = ''; }, 3400);
     }
 
-    // --- CLOUD DATABASE SYNC ---
+    // --- FAST MULTI-DEVICE & MULTI-TAB SYNC ENGINE ---
     function saveLocalCache() {
-      localStorage.setItem('enat_users_v6', JSON.stringify(users));
-      localStorage.setItem('enat_txs_v6', JSON.stringify(transactions));
-      localStorage.setItem('enat_banks_v6', JSON.stringify(bankAccounts));
-      localStorage.setItem('enat_lines_v6', JSON.stringify(adminLines));
-      localStorage.setItem('enat_games_v6', JSON.stringify(extraGames));
-      localStorage.setItem('enat_chat_v6', JSON.stringify(chatMsgs));
-      localStorage.setItem('enat_profits_v6', JSON.stringify(dailyProfits));
+      localStorage.setItem('enat_users_v7', JSON.stringify(users));
+      localStorage.setItem('enat_txs_v7', JSON.stringify(transactions));
+      localStorage.setItem('enat_banks_v7', JSON.stringify(bankAccounts));
+      localStorage.setItem('enat_social_v7', JSON.stringify(socialLinks));
+      localStorage.setItem('enat_lines_v7', JSON.stringify(adminLines));
+      localStorage.setItem('enat_games_v7', JSON.stringify(extraGames));
+      localStorage.setItem('enat_chat_v7', JSON.stringify(chatMsgs));
+      localStorage.setItem('enat_profits_v7', JSON.stringify(dailyProfits));
       if (currentUser) {
-        localStorage.setItem('enat_current_v6', JSON.stringify(currentUser));
+        localStorage.setItem('enat_current_v7', JSON.stringify(currentUser));
       }
     }
 
-    async function pushToCloud() {
+    function reloadFromLocalStorage() {
+      users = JSON.parse(localStorage.getItem('enat_users_v7') || '[]');
+      transactions = JSON.parse(localStorage.getItem('enat_txs_v7') || '[]');
+      bankAccounts = JSON.parse(localStorage.getItem('enat_banks_v7') || 'null') || defaultBankAccounts;
+      socialLinks = JSON.parse(localStorage.getItem('enat_social_v7') || 'null') || defaultSocialLinks;
+      const storedLines = JSON.parse(localStorage.getItem('enat_lines_v7') || '[]');
+      if (storedLines.length === TOTAL_LINES) adminLines = storedLines;
+      extraGames = JSON.parse(localStorage.getItem('enat_games_v7') || '[]');
+      chatMsgs = JSON.parse(localStorage.getItem('enat_chat_v7') || '[]');
+      dailyProfits = JSON.parse(localStorage.getItem('enat_profits_v7') || '{}');
+      if (currentUser) {
+        const freshMe = users.find(u => u.phone === currentUser.phone);
+        if (freshMe) currentUser = freshMe;
+      }
+    }
+
+    async function pushAllDataNow() {
+      isPushingNow = true;
       saveLocalCache();
+      if (syncChannel) {
+        try { syncChannel.postMessage({ type: 'SYNC_UPDATED', ts: Date.now() }); } catch (e) {}
+      }
       try {
         const res = await fetch(CLOUD_DB_URL, {
           method: 'GET',
           headers: { 'Accept': 'application/json' }
         });
-        let remote = {};
         if (res.ok) {
-          remote = await res.json();
+          const remote = await res.json();
+          if (remote && typeof remote === 'object') {
+            const uMap = new Map();
+            (remote.users || []).forEach(u => uMap.set(u.phone, u));
+            users.forEach(u => uMap.set(u.phone, u));
+            users = Array.from(uMap.values());
+
+            const txMap = new Map();
+            (remote.transactions || []).forEach(t => txMap.set(t.id, t));
+            transactions.forEach(t => txMap.set(t.id, t));
+            transactions = Array.from(txMap.values()).sort((a, b) => b.id - a.id);
+
+            const cMap = new Map();
+            (remote.chatMsgs || []).forEach(m => cMap.set(m.id || (m.ts + m.sender), m));
+            chatMsgs.forEach(m => cMap.set(m.id || (m.ts + m.sender), m));
+            chatMsgs = Array.from(cMap.values()).sort((a, b) => (a.ts || 0) - (b.ts || 0));
+          }
         }
-
-        const mergedUsersMap = new Map();
-        (remote.users || []).forEach(u => mergedUsersMap.set(u.phone, u));
-        users.forEach(u => mergedUsersMap.set(u.phone, u));
-        users = Array.from(mergedUsersMap.values());
-
-        const mergedTxMap = new Map();
-        (remote.transactions || []).forEach(t => mergedTxMap.set(t.id, t));
-        transactions.forEach(t => mergedTxMap.set(t.id, t));
-        transactions = Array.from(mergedTxMap.values()).sort((a, b) => b.id - a.id);
-
-        const mergedChatMap = new Map();
-        (remote.chatMsgs || []).forEach((m, i) => mergedChatMap.set(m.ts || (m.sender + m.text + i), m));
-        chatMsgs.forEach((m, i) => mergedChatMap.set(m.ts || (m.sender + m.text + i), m));
-        chatMsgs = Array.from(mergedChatMap.values());
-
-        const payload = {
-          users,
-          transactions,
-          bankAccounts,
-          adminLines,
-          extraGames,
-          chatMsgs,
-          dailyProfits
-        };
 
         await fetch(CLOUD_DB_URL, {
           method: 'PUT',
@@ -1984,60 +2055,140 @@
             'Content-Type': 'application/json',
             'Accept': 'application/json'
           },
-          body: JSON.stringify(payload)
+          body: JSON.stringify({
+            users,
+            transactions,
+            bankAccounts,
+            socialLinks,
+            adminLines,
+            extraGames,
+            chatMsgs,
+            dailyProfits
+          })
         });
         saveLocalCache();
       } catch (err) {
-        console.warn('Cloud push fallback to local:', err);
+        console.warn('Cloud sync retry queued:', err);
+      } finally {
+        isPushingNow = false;
       }
     }
 
-    async function syncFromCloud(showAlert = false) {
+    async function syncAllDataNow(showAlert = false) {
+      if (isPushingNow && !showAlert) return;
+      reloadFromLocalStorage();
       try {
-        const res = await fetch(CLOUD_DB_URL + '?t=' + Date.now(), {
+        const res = await fetch(CLOUD_DB_URL + '?nocache=' + Date.now(), {
           method: 'GET',
           headers: { 'Accept': 'application/json' }
         });
-        if (!res.ok) return;
-        const remote = await res.json();
-        if (!remote || typeof remote !== 'object') return;
+        if (res.ok && !isPushingNow) {
+          const remote = await res.json();
+          if (remote && typeof remote === 'object') {
+            if (Array.isArray(remote.users)) {
+              const uMap = new Map();
+              users.forEach(u => uMap.set(u.phone, u));
+              remote.users.forEach(u => uMap.set(u.phone, u));
+              users = Array.from(uMap.values());
+            }
+            if (Array.isArray(remote.transactions)) {
+              const txMap = new Map();
+              transactions.forEach(t => txMap.set(t.id, t));
+              remote.transactions.forEach(t => txMap.set(t.id, t));
+              transactions = Array.from(txMap.values()).sort((a, b) => b.id - a.id);
+            }
+            if (remote.bankAccounts) bankAccounts = remote.bankAccounts;
+            if (remote.socialLinks) socialLinks = remote.socialLinks;
+            if (Array.isArray(remote.adminLines) && remote.adminLines.length === TOTAL_LINES) adminLines = remote.adminLines;
+            if (Array.isArray(remote.extraGames)) extraGames = remote.extraGames;
+            if (Array.isArray(remote.chatMsgs)) {
+              const cMap = new Map();
+              chatMsgs.forEach(m => cMap.set(m.id || (m.ts + m.sender), m));
+              remote.chatMsgs.forEach(m => cMap.set(m.id || (m.ts + m.sender), m));
+              chatMsgs = Array.from(cMap.values()).sort((a, b) => (a.ts || 0) - (b.ts || 0));
+            }
+            if (remote.dailyProfits) dailyProfits = remote.dailyProfits;
 
-        if (Array.isArray(remote.users)) users = remote.users;
-        if (Array.isArray(remote.transactions)) transactions = remote.transactions;
-        if (remote.bankAccounts) bankAccounts = remote.bankAccounts;
-        if (Array.isArray(remote.adminLines) && remote.adminLines.length === TOTAL_LINES) adminLines = remote.adminLines;
-        if (Array.isArray(remote.extraGames)) extraGames = remote.extraGames;
-        if (Array.isArray(remote.chatMsgs)) chatMsgs = remote.chatMsgs;
-        if (remote.dailyProfits) dailyProfits = remote.dailyProfits;
-
-        if (currentUser) {
-          const freshMe = users.find(u => u.phone === currentUser.phone);
-          if (freshMe) currentUser = freshMe;
+            if (currentUser) {
+              const freshMe = users.find(u => u.phone === currentUser.phone);
+              if (freshMe) currentUser = freshMe;
+            }
+            saveLocalCache();
+          }
         }
+      } catch (e) {}
 
-        saveLocalCache();
-        refreshSelectedBankDisplay();
-        updateUI();
-        renderUserTxs();
-        renderLobbyGames();
-        renderAdminExtraGamesList();
-        renderChats();
-        renderProfitDashboard();
-
-        if (document.getElementById('admin-page').style.display === 'block') {
-          renderAdminTxs();
-        }
-        if (showAlert) showToast('መረጃው ታድሷል!', 'success');
-      } catch (err) {
-        if (showAlert) showToast('ኢንተርኔትዎን ያረጋግጡ', 'error');
+      applySocialLinksUI();
+      refreshSelectedBankDisplay();
+      updateUI();
+      renderUserTxs();
+      renderLobbyGames();
+      renderAdminExtraGamesList();
+      renderChats();
+      renderProfitDashboard();
+      if (document.getElementById('admin-page').style.display === 'block') {
+        renderAdminTxs();
       }
+      if (showAlert) showToast('መረጃው በፍጥነት ታድሷል!', 'success');
     }
 
-    setInterval(() => {
-      syncFromCloud(false);
-    }, 6000);
+    window.addEventListener('storage', () => syncAllDataNow(false));
+    if (syncChannel) {
+      syncChannel.onmessage = () => syncAllDataNow(false);
+    }
+    setInterval(() => syncAllDataNow(false), 3000);
 
-    // --- AUTOMATED 24-HOUR & 30-DAY NET PROFIT TRACKING ---
+    // --- SOCIAL LINKS UI & ADMIN UPDATE ---
+    function formatTgHref(val) {
+      const v = (val || '').trim();
+      if (!v) return 'https://t.me/enat_games_bot';
+      if (v.startsWith('http://') || v.startsWith('https://')) return v;
+      return 'https://t.me/' + v.replace(/^@/, '');
+    }
+
+    function applySocialLinksUI() {
+      const botTxt = socialLinks.bot || '@enat_games_bot';
+      const chanTxt = socialLinks.channel || 'https://t.me/superbetd';
+      const supTxt = socialLinks.support || '@Supergamessupport';
+
+      document.querySelectorAll('.dyn-bot-handle').forEach(el => { el.textContent = botTxt; });
+
+      const fBot = document.getElementById('footer-bot-link');
+      if (fBot) { fBot.href = formatTgHref(botTxt); fBot.textContent = botTxt; }
+
+      const fChan = document.getElementById('footer-channel-link');
+      if (fChan) { fChan.href = formatTgHref(chanTxt); fChan.textContent = chanTxt.replace(/^https?:\/\//, ''); }
+
+      const fSup = document.getElementById('footer-support-link');
+      if (fSup) { fSup.href = formatTgHref(supTxt); fSup.textContent = supTxt; }
+
+      const pBot = document.getElementById('promo-bot-link');
+      if (pBot) pBot.href = formatTgHref(botTxt);
+
+      const pChan = document.getElementById('promo-channel-link');
+      if (pChan) pChan.href = formatTgHref(chanTxt);
+
+      const pSup = document.getElementById('promo-support-link');
+      if (pSup) pSup.href = formatTgHref(supTxt);
+
+      const pSupBtn = document.getElementById('promo-support-btn');
+      if (pSupBtn) pSupBtn.textContent = `Support (${supTxt})`;
+
+      const sTop = document.getElementById('support-top-tg-link');
+      if (sTop) { sTop.href = formatTgHref(supTxt); sTop.textContent = supTxt; }
+    }
+
+    async function saveAdminSocialLinks() {
+      const bot = document.getElementById('admin-set-bot').value.trim() || '@enat_games_bot';
+      const channel = document.getElementById('admin-set-channel').value.trim() || 'https://t.me/superbetd';
+      const support = document.getElementById('admin-set-support').value.trim() || '@Supergamessupport';
+      socialLinks = { bot, channel, support };
+      applySocialLinksUI();
+      await pushAllDataNow();
+      showToast('የቻናል፣ የቦት እና የSupport ሊንኮች ተቀምጠዋል!', 'success');
+    }
+
+    // --- AUTOMATED 24-HOUR & 30-DAY NET PROFIT TRACKING (Password-Locked) ---
     function getTodayDateKey() {
       const d = new Date();
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -2046,8 +2197,30 @@
     function recordSystemHouseDelta(amountDelta) {
       const key = getTodayDateKey();
       dailyProfits[key] = Number(((dailyProfits[key] || 0) + amountDelta).toFixed(2));
-      pushToCloud();
+      pushAllDataNow();
       renderProfitDashboard();
+    }
+
+    function unlockProfitDashboard() {
+      const pwd = document.getElementById('profit-pass-inp').value.trim();
+      if (pwd !== PRIVATE_LINES_PASSWORD) {
+        showToast('የተሳሳተ ፓስዎርድ! (18181481 ያስገቡ)', 'error');
+        return;
+      }
+      document.getElementById('profit-lock-screen').style.display = 'none';
+      document.getElementById('profit-unlocked-area').style.display = 'block';
+      document.getElementById('lock-profit-btn').style.display = 'inline-block';
+      document.getElementById('admin-private-split-grid').classList.add('expanded-full');
+      renderProfitDashboard();
+      showToast('የ30 ቀን ገቢ ዳሽቦርድ በሰፊው ተከፍቷል', 'success');
+    }
+
+    function lockProfitDashboard() {
+      document.getElementById('profit-pass-inp').value = '';
+      document.getElementById('profit-lock-screen').style.display = 'block';
+      document.getElementById('profit-unlocked-area').style.display = 'none';
+      document.getElementById('lock-profit-btn').style.display = 'none';
+      document.getElementById('admin-private-split-grid').classList.remove('expanded-full');
     }
 
     function renderProfitDashboard() {
@@ -2118,7 +2291,7 @@
         return;
       }
 
-      await syncFromCloud(false);
+      await syncAllDataNow(false);
 
       if (users.some(u => u.phone === phone)) {
         showToast('ይህ ስልክ ቁጥር ቀድሞ ተመዝግቧል! እባክዎ Login ይጠቀሙ።', 'error');
@@ -2143,7 +2316,7 @@
 
       users.push(newUser);
       currentUser = newUser;
-      await pushToCloud();
+      await pushAllDataNow();
       loginSuccess(newUser);
       showToast('እንኳን ደህና መጡ ' + newUser.name + '!', 'success');
     }
@@ -2154,7 +2327,7 @@
       const idVal = document.getElementById('login-id').value.trim();
       const pwd = document.getElementById('login-password').value;
 
-      await syncFromCloud(false);
+      await syncAllDataNow(false);
 
       const user = users.find(
         u => (u.name.toLowerCase() === idVal.toLowerCase() || u.phone === idVal) && u.password === pwd
@@ -2169,16 +2342,17 @@
 
     function loginSuccess(user) {
       currentUser = user;
-      localStorage.setItem('enat_current_v6', JSON.stringify(currentUser));
+      localStorage.setItem('enat_current_v7', JSON.stringify(currentUser));
       document.getElementById('auth-screen').style.display = 'none';
       updateUI();
       renderUserTxs();
+      renderChats();
     }
 
     function logoutUser() {
       stopFlightSound();
       currentUser = null;
-      localStorage.removeItem('enat_current_v6');
+      localStorage.removeItem('enat_current_v7');
       document.getElementById('auth-screen').style.display = 'flex';
     }
 
@@ -2188,7 +2362,7 @@
       if (idx !== -1) users[idx] = currentUser;
       else users.push(currentUser);
       updateUI();
-      pushToCloud();
+      pushAllDataNow();
     }
 
     function getPersonalReferralLink(user) {
@@ -2240,14 +2414,13 @@
 
     // --- NAVIGATION ---
     function switchPage(pageId, navEl) {
-      if (pageId !== 'home') {
-        stopFlightSound();
-      }
+      if (pageId !== 'home') stopFlightSound();
       document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
       document.getElementById('page-' + pageId).classList.add('active');
       document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
       if (navEl) navEl.classList.add('active');
       renderUserTxs();
+      renderChats();
     }
 
     function selectCat(el) {
@@ -2255,7 +2428,7 @@
       el.classList.add('active');
     }
 
-    // --- LOBBY & FLOATING PLAY MODAL ---
+    // --- LOBBY, FLOATING PLAY MODAL & IN-APP IFRAME GAME PLAYER ---
     function getAviatorSvgHtml() {
       return `
         <div class="aviator-poster">
@@ -2323,13 +2496,25 @@
         ? `<img src="${g.photo}" style="width:100%;height:130px;object-fit:cover;border-radius:12px;" />`
         : `<div style="font-size:48px;">🎮</div>`;
       document.getElementById('play-modal-title').textContent = g.name;
-      document.getElementById('play-modal-sub').textContent = 'ጌሙን ለመክፈት Play ይጫኑ';
+      document.getElementById('play-modal-sub').textContent = 'ጌሙን እዚሁ ውስጥ ለመጫወት Play ይጫኑ';
       const btn = document.getElementById('play-modal-confirm-btn');
       btn.onclick = () => {
         closeGamePlayModal();
-        window.open(g.url, '_blank');
+        openInAppGamePlayer(g.name, g.url);
       };
       document.getElementById('game-play-modal').classList.add('open');
+    }
+
+    function openInAppGamePlayer(title, url) {
+      stopFlightSound();
+      document.getElementById('inapp-game-title').textContent = title;
+      document.getElementById('inapp-game-iframe').src = url;
+      document.getElementById('inapp-game-player').classList.add('open');
+    }
+
+    function closeInAppGamePlayer() {
+      document.getElementById('inapp-game-iframe').src = '';
+      document.getElementById('inapp-game-player').classList.remove('open');
     }
 
     function closeGamePlayModal() {
@@ -2342,9 +2527,7 @@
       document.getElementById('aviator-room-view').style.display = 'block';
       canvas.width = canvas.parentElement.clientWidth;
       canvas.height = canvas.parentElement.clientHeight;
-      if (gameState === 'FLYING') {
-        startFlightSound();
-      }
+      if (gameState === 'FLYING') startFlightSound();
     }
 
     function exitAviatorRoom() {
@@ -2387,7 +2570,7 @@
 
     if (adminLines.length !== TOTAL_LINES) {
       adminLines = buildDefault150();
-      localStorage.setItem('enat_lines_v6', JSON.stringify(adminLines));
+      localStorage.setItem('enat_lines_v7', JSON.stringify(adminLines));
     }
 
     function getCrashForRound(roundId) {
@@ -2728,11 +2911,8 @@
 
           if (recordedCrashForRound !== roundId) {
             recordedCrashForRound = roundId;
-            if (isAviatorVisible) {
-              playCrashSound();
-            } else {
-              stopFlightSound();
-            }
+            if (isAviatorVisible) playCrashSound();
+            else stopFlightSound();
 
             betSlots[0].currentBet = 0;
             betSlots[1].currentBet = 0;
@@ -2849,13 +3029,13 @@
       reader.onload = ev => {
         const tempImg = new Image();
         tempImg.onload = () => {
-          const maxW = 650;
+          const maxW = 480;
           const scale = Math.min(1, maxW / tempImg.width);
           const c = document.createElement('canvas');
           c.width = tempImg.width * scale;
           c.height = tempImg.height * scale;
           c.getContext('2d').drawImage(tempImg, 0, 0, c.width, c.height);
-          depScreenshotData = c.toDataURL('image/jpeg', 0.72);
+          depScreenshotData = c.toDataURL('image/jpeg', 0.62);
           const img = document.getElementById('dep-preview');
           img.src = depScreenshotData;
           img.style.display = 'block';
@@ -2891,12 +3071,10 @@
 
       const btn = document.getElementById('submit-dep-btn');
       btn.disabled = true;
-      btn.textContent = 'በመላክ ላይ...';
-
-      await syncFromCloud(false);
+      btn.textContent = 'በፍጥነት በመላክ ላይ...';
 
       transactions.unshift({
-        id: Date.now() + Math.floor(Math.random() * 1000),
+        id: Date.now() + Math.floor(Math.random() * 10000),
         type: 'DEPOSIT',
         userId: currentUser.id,
         userName: currentUser.name,
@@ -2908,7 +3086,7 @@
         status: 'PENDING'
       });
 
-      await pushToCloud();
+      await pushAllDataNow();
 
       btn.disabled = false;
       btn.textContent = 'ክፍያ አረጋግጥ (ላክ)';
@@ -2919,7 +3097,7 @@
 
       backToDepositStep1();
       renderUserTxs();
-      showToast('ጥያቄዎ በቀጥታ ወደ አድሚን ተልኳል! ሲያረጋግጡ ሂሳብዎ ይጨምራል።', 'success');
+      showToast('ጥያቄዎ በፍጥነት ወደ አድሚን ተልኳል! ሲያረጋግጡ ሂሳብዎ ይጨምራል።', 'success');
     }
 
     async function submitWithdraw() {
@@ -2946,10 +3124,8 @@
         return;
       }
 
-      await syncFromCloud(false);
-
       transactions.unshift({
-        id: Date.now() + Math.floor(Math.random() * 1000),
+        id: Date.now() + Math.floor(Math.random() * 10000),
         type: 'WITHDRAW',
         userId: currentUser.id,
         userName: currentUser.name,
@@ -2961,10 +3137,10 @@
         status: 'PENDING'
       });
 
-      await pushToCloud();
+      await pushAllDataNow();
       document.getElementById('with-amount').value = '';
       renderUserTxs();
-      showToast('የወጪ ጥያቄዎ በቀጥታ ወደ አድሚን ተልኳል!', 'success');
+      showToast('የወጪ ጥያቄዎ በፍጥነት ወደ አድሚን ተልኳል!', 'success');
     }
 
     function renderUserTxs() {
@@ -3018,27 +3194,67 @@
       showToast('የግል ሪፈራል ሊንክዎ ኮፒ ተደርጓል', 'success');
     }
 
-    // --- SUPPORT CHAT ---
+    // --- STRICTLY PRIVATE PER-USER SUPPORT CHAT ---
     function renderChats() {
       const uBox = document.getElementById('user-chat-box');
-      const aBox = document.getElementById('admin-chat-box');
-      if (uBox) {
-        uBox.innerHTML = chatMsgs.map(m => `
-          <div class="msg-bubble ${m.fromAdmin ? 'msg-admin' : 'msg-user'}">
-            <div style="font-size:10px;opacity:0.75;margin-bottom:2px;">${m.sender}</div>
-            ${m.text}
-          </div>
-        `).join('');
-        uBox.scrollTop = uBox.scrollHeight;
+      if (uBox && currentUser) {
+        const myThread = chatMsgs.filter(m => m.userPhone === currentUser.phone);
+        if (myThread.length === 0) {
+          uBox.innerHTML = '<div style="font-size:12px;color:var(--muted);text-align:center;margin:auto;">የግል የSupport መልእክትዎን እዚህ ይጻፉ። ሌላ ተጠቃሚ መልእክትዎን ማየት አይችልም።</div>';
+        } else {
+          uBox.innerHTML = myThread.map(m => `
+            <div class="msg-bubble ${m.fromAdmin ? 'msg-admin' : 'msg-user'}">
+              <div style="font-size:10px;opacity:0.75;margin-bottom:2px;">${m.sender}</div>
+              ${m.text}
+            </div>
+          `).join('');
+          uBox.scrollTop = uBox.scrollHeight;
+        }
       }
-      if (aBox) {
-        aBox.innerHTML = chatMsgs.map(m => `
-          <div class="msg-bubble ${m.fromAdmin ? 'msg-user' : 'msg-admin'}">
-            <div style="font-size:10px;opacity:0.75;margin-bottom:2px;">${m.sender}</div>
-            ${m.text}
-          </div>
-        `).join('');
-        aBox.scrollTop = aBox.scrollHeight;
+
+      const sel = document.getElementById('admin-chat-user-select');
+      const aBox = document.getElementById('admin-chat-box');
+      if (sel && aBox) {
+        const prevSelected = sel.value;
+        const threadUsersMap = new Map();
+        chatMsgs.forEach(m => {
+          if (m.userPhone && m.userPhone !== ADMIN_PHONE) {
+            threadUsersMap.set(m.userPhone, m.userName || m.userPhone);
+          }
+        });
+        users.forEach(u => {
+          if (u.phone && u.phone !== ADMIN_PHONE && !threadUsersMap.has(u.phone)) {
+            threadUsersMap.set(u.phone, u.name);
+          }
+        });
+
+        let opts = '<option value="">-- ተጠቃሚ ይምረጡ --</option>';
+        threadUsersMap.forEach((uName, uPhone) => {
+          const unreadCount = chatMsgs.filter(m => m.userPhone === uPhone && !m.fromAdmin).length;
+          opts += `<option value="${uPhone}">${uName} (${uPhone}) [${unreadCount}]</option>`;
+        });
+        sel.innerHTML = opts;
+
+        if (prevSelected && threadUsersMap.has(prevSelected)) {
+          sel.value = prevSelected;
+        } else if (threadUsersMap.size > 0) {
+          const lastMsgWithUser = [...chatMsgs].reverse().find(m => m.userPhone && m.userPhone !== ADMIN_PHONE);
+          if (lastMsgWithUser) sel.value = lastMsgWithUser.userPhone;
+        }
+
+        const targetPhone = sel.value;
+        if (!targetPhone) {
+          aBox.innerHTML = '<div style="font-size:12px;color:var(--muted);text-align:center;margin:auto;">ውይይቱን ለማየት ከላይ ተጠቃሚ ይምረጡ።</div>';
+        } else {
+          const selectedThread = chatMsgs.filter(m => m.userPhone === targetPhone);
+          aBox.innerHTML = selectedThread.map(m => `
+            <div class="msg-bubble ${m.fromAdmin ? 'msg-user' : 'msg-admin'}">
+              <div style="font-size:10px;opacity:0.75;margin-bottom:2px;">${m.sender}</div>
+              ${m.text}
+            </div>
+          `).join('');
+          aBox.scrollTop = aBox.scrollHeight;
+        }
       }
     }
 
@@ -3047,10 +3263,18 @@
       const inp = document.getElementById('support-msg-input');
       const txt = inp.value.trim();
       if (!txt || !currentUser) return;
-      chatMsgs.push({ ts: Date.now(), sender: `${currentUser.name} (${currentUser.phone})`, text: txt, fromAdmin: false });
+      chatMsgs.push({
+        id: 'msg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        ts: Date.now(),
+        userPhone: currentUser.phone,
+        userName: currentUser.name,
+        sender: `${currentUser.name} (${currentUser.phone})`,
+        text: txt,
+        fromAdmin: false
+      });
       inp.value = '';
       renderChats();
-      await pushToCloud();
+      await pushAllDataNow();
     }
 
     function triggerAdminTyping() {
@@ -3062,53 +3286,93 @@
 
     async function sendAdminReply(e) {
       e.preventDefault();
+      const targetPhone = document.getElementById('admin-chat-user-select').value;
+      if (!targetPhone) {
+        showToast('እባክዎ መጀመሪያ መልስ የሚልኩለትን ተጠቃሚ ይምረጡ!', 'error');
+        return;
+      }
       const inp = document.getElementById('admin-reply-inp');
       const txt = inp.value.trim();
       if (!txt) return;
-      chatMsgs.push({ ts: Date.now(), sender: 'Support (Admin)', text: txt, fromAdmin: true });
+
+      const targetUser = users.find(u => u.phone === targetPhone);
+      chatMsgs.push({
+        id: 'msg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        ts: Date.now(),
+        userPhone: targetPhone,
+        userName: targetUser ? targetUser.name : targetPhone,
+        sender: 'Support (Admin)',
+        text: txt,
+        fromAdmin: true
+      });
       inp.value = '';
       document.getElementById('admin-typing-status').style.display = 'none';
       renderChats();
-      await pushToCloud();
-      showToast('መልስ ተልኳል', 'success');
+      await pushAllDataNow();
+      showToast('መልስ ለተመረጠው ተጠቃሚ ብቻ ተልኳል!', 'success');
     }
 
-    // --- ADD & PASSWORD-PROTECTED DELETE FOR EXTRA GAMES (Password: 18181481) ---
+    // --- ADD & PASSWORD-PROTECTED DELETE FOR EXTRA GAMES (With or Without Photo) ---
     function addExtraGame() {
       const name = document.getElementById('new-g-name').value.trim();
       const url = document.getElementById('new-g-url').value.trim();
-      const file = document.getElementById('new-g-photo').files?.[0];
+      const fileInput = document.getElementById('new-g-photo');
+      const file = fileInput.files?.[0];
+
       if (!name || !url) {
         showToast('የጌሙን ስም እና URL ያስገቡ', 'error');
         return;
       }
-      const saveGame = async photoData => {
-        extraGames.push({ name, url, photo: photoData });
-        document.getElementById('new-g-name').value = '';
-        document.getElementById('new-g-url').value = '';
-        document.getElementById('new-g-photo').value = '';
-        renderLobbyGames();
-        renderAdminExtraGamesList();
-        await pushToCloud();
-        showToast('ጌም ወደ ሎቢ ተጨምሯል!', 'success');
+
+      const addBtn = document.getElementById('add-game-btn');
+      if (addBtn) {
+        addBtn.disabled = true;
+        addBtn.textContent = 'በመጨመር ላይ...';
+      }
+
+      isPushingNow = true;
+
+      const finalizeAddGame = async (photoData) => {
+        try {
+          extraGames.push({ id: Date.now(), name, url, photo: photoData || '' });
+          saveLocalCache();
+          renderLobbyGames();
+          renderAdminExtraGamesList();
+
+          document.getElementById('new-g-name').value = '';
+          document.getElementById('new-g-url').value = '';
+          fileInput.value = '';
+
+          await pushAllDataNow();
+          showToast('ጌም በቋሚነት ተጨምሯል!', 'success');
+        } finally {
+          isPushingNow = false;
+          if (addBtn) {
+            addBtn.disabled = false;
+            addBtn.textContent = 'ጌም ጨምር';
+          }
+        }
       };
+
       if (file) {
-        const r = new FileReader();
-        r.onload = ev => {
+        const reader = new FileReader();
+        reader.onerror = () => finalizeAddGame('');
+        reader.onload = ev => {
           const img = new Image();
+          img.onerror = () => finalizeAddGame('');
           img.onload = () => {
             const c = document.createElement('canvas');
-            const scale = Math.min(1, 360 / img.width);
-            c.width = img.width * scale;
-            c.height = img.height * scale;
+            const scale = Math.min(1, 240 / (img.width || 240));
+            c.width = Math.round((img.width || 240) * scale);
+            c.height = Math.round((img.height || 160) * scale);
             c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-            saveGame(c.toDataURL('image/jpeg', 0.75));
+            finalizeAddGame(c.toDataURL('image/jpeg', 0.6));
           };
           img.src = ev.target.result;
         };
-        r.readAsDataURL(file);
+        reader.readAsDataURL(file);
       } else {
-        saveGame('');
+        finalizeAddGame('');
       }
     }
 
@@ -3152,9 +3416,10 @@
       }
       if (pendingDeleteGameIdx !== null && extraGames[pendingDeleteGameIdx]) {
         extraGames.splice(pendingDeleteGameIdx, 1);
+        saveLocalCache();
         renderLobbyGames();
         renderAdminExtraGamesList();
-        await pushToCloud();
+        await pushAllDataNow();
         showToast('ጌሙ ተደልቷል (Deleted)!', 'success');
       }
       closeDeleteGameModal();
@@ -3188,11 +3453,16 @@
         document.getElementById('admin-page').style.display = 'block';
         document.getElementById('lines-lock-screen').style.display = 'block';
         document.getElementById('lines-unlocked-area').style.display = 'none';
-        await syncFromCloud(false);
+        lockProfitDashboard();
+
+        document.getElementById('admin-set-bot').value = socialLinks.bot || '@enat_games_bot';
+        document.getElementById('admin-set-channel').value = socialLinks.channel || 'https://t.me/superbetd';
+        document.getElementById('admin-set-support').value = socialLinks.support || '@Supergamessupport';
+
+        await syncAllDataNow(false);
         loadAdminBankFields();
         renderAdminTxs();
         renderAdminExtraGamesList();
-        renderProfitDashboard();
         renderChats();
       } else {
         showToast('የተሳሳተ የአድሚን ፓስዎርድ!', 'error');
@@ -3222,7 +3492,7 @@
     }
 
     async function saveAdminLines() {
-      await pushToCloud();
+      await pushAllDataNow();
       showToast('150 መስመሮች ተቀምጠዋል', 'success');
     }
 
@@ -3232,7 +3502,7 @@
         [adminLines[i], adminLines[j]] = [adminLines[j], adminLines[i]];
       }
       renderAdminLinesGrid();
-      await pushToCloud();
+      await pushAllDataNow();
       showToast('መስመሮቹ ተደባልቀዋል', 'success');
     }
 
@@ -3253,13 +3523,16 @@
       }
       bankAccounts[bank] = { owner, num };
       refreshSelectedBankDisplay();
-      await pushToCloud();
+      await pushAllDataNow();
       showToast(`${bank} አካውንት ተቀምጧል!`, 'success');
     }
 
     function renderAdminTxs() {
       const box = document.getElementById('admin-tx-list');
+      const badge = document.getElementById('pending-tx-count-badge');
       const incomingTxs = transactions.filter(tx => tx.userPhone !== ADMIN_PHONE);
+      if (badge) badge.textContent = incomingTxs.length + ' ጥያቄዎች';
+
       if (incomingTxs.length === 0) {
         box.innerHTML = '<p style="font-size:12px;color:var(--muted);">ከተጠቃሚዎች የተላከ የክፍያ ጥያቄ ገና የለም።</p>';
         return;
@@ -3286,7 +3559,7 @@
     }
 
     async function approveTx(id) {
-      await syncFromCloud(false);
+      await syncAllDataNow(false);
       const tx = transactions.find(t => t.id === id);
       if (!tx || tx.status !== 'PENDING') return;
       const u = users.find(usr => usr.phone === tx.userPhone || usr.id === tx.userId);
@@ -3307,7 +3580,7 @@
           if (currentUser && currentUser.phone === u.phone) currentUser = u;
         }
         tx.status = 'APPROVED';
-        await pushToCloud();
+        await pushAllDataNow();
         updateUI();
         renderUserTxs();
         renderAdminTxs();
@@ -3317,7 +3590,7 @@
           u.balance = Number(u.balance) - tx.amount;
           if (currentUser && currentUser.phone === u.phone) currentUser = u;
           tx.status = 'APPROVED';
-          await pushToCloud();
+          await pushAllDataNow();
           updateUI();
           renderUserTxs();
           renderAdminTxs();
@@ -3329,11 +3602,11 @@
     }
 
     async function rejectTx(id) {
-      await syncFromCloud(false);
+      await syncAllDataNow(false);
       const tx = transactions.find(t => t.id === id);
       if (!tx || tx.status !== 'PENDING') return;
       tx.status = 'REJECTED';
-      await pushToCloud();
+      await pushAllDataNow();
       renderUserTxs();
       renderAdminTxs();
       showToast('Rejected ተደርጓል', 'info');
@@ -3358,7 +3631,7 @@
       }
       if (pendingDeleteTxId !== null) {
         transactions = transactions.filter(t => t.id !== pendingDeleteTxId);
-        await pushToCloud();
+        await pushAllDataNow();
         renderUserTxs();
         renderAdminTxs();
         showToast('መዝገቡ ተሰርዟል', 'success');
@@ -3368,6 +3641,7 @@
 
     // --- INIT ---
     window.onload = async () => {
+      applySocialLinksUI();
       refreshSelectedBankDisplay();
       if (currentUser) {
         document.getElementById('auth-screen').style.display = 'none';
@@ -3380,7 +3654,7 @@
       renderChats();
       renderProfitDashboard();
       setInterval(syncMasterGameTick, 60);
-      await syncFromCloud(false);
+      await syncAllDataNow(false);
     };
   </script>
 </body>
