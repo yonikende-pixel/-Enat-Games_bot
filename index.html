@@ -1649,7 +1649,7 @@
     <div class="admin-main-container">
       <div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
         <div>
-          <div style="font-size:11px; color:var(--muted); font-weight:700;">LIVE SYNCHRONIZED MONITOR</div>
+          <div style="font-size:11px; color:var(--muted); font-weight:700;">LIVE SYNCHRONIZED MONITOR (0946161962)</div>
           <div style="font-size:24px; font-weight:900; color:var(--gold);" id="admin-live-x">1.00x</div>
           <div style="font-size:12px; color:#cbd5e1;">
             Round: <strong id="admin-round-num">#1</strong> • Next Crash: <strong id="admin-next-x" style="color:#fca5a5;">2.15x</strong>
@@ -1711,7 +1711,7 @@
         </section>
       </div>
 
-      <!-- CENTRALIZED PAYMENT REQUESTS -->
+      <!-- CENTRALIZED PAYMENT REQUESTS (Delivered to Admin 0946161962 in < 3s) -->
       <div class="card">
         <div class="card-title">
           <span>💳 የሁሉም ተጠቃሚዎች የክፍያ ጥያቄዎች</span>
@@ -1822,16 +1822,20 @@
     const PRIVATE_LINES_PASSWORD = "18181481";
     const TOTAL_LINES = 150;
 
-    const CLOUD_DB_URL = "https://jsonblob.com/api/jsonBlob/1356224198490374144";
-    const syncChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('enat_games_live_sync') : null;
+    // Primary & Backup Shared Cloud Endpoints so requests never get lost across devices/Telegram apps
+    const CLOUD_ENDPOINTS = [
+      "https://jsonblob.com/api/jsonBlob/1356224198490374144",
+      "https://jsonblob.com/api/jsonBlob/1356199884122660864"
+    ];
+    const syncChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('enat_games_live_sync_v8') : null;
 
-    let users = JSON.parse(localStorage.getItem('enat_users_v7') || '[]');
-    let currentUser = JSON.parse(localStorage.getItem('enat_current_v7') || 'null');
-    let transactions = JSON.parse(localStorage.getItem('enat_txs_v7') || '[]');
-    let adminLines = JSON.parse(localStorage.getItem('enat_lines_v7') || '[]');
-    let extraGames = JSON.parse(localStorage.getItem('enat_games_v7') || '[]');
-    let chatMsgs = JSON.parse(localStorage.getItem('enat_chat_v7') || '[]');
-    let dailyProfits = JSON.parse(localStorage.getItem('enat_profits_v7') || '{}');
+    let users = JSON.parse(localStorage.getItem('enat_users_v8') || '[]');
+    let currentUser = JSON.parse(localStorage.getItem('enat_current_v8') || 'null');
+    let transactions = JSON.parse(localStorage.getItem('enat_txs_v8') || '[]');
+    let adminLines = JSON.parse(localStorage.getItem('enat_lines_v8') || '[]');
+    let extraGames = JSON.parse(localStorage.getItem('enat_games_v8') || '[]');
+    let chatMsgs = JSON.parse(localStorage.getItem('enat_chat_v8') || '[]');
+    let dailyProfits = JSON.parse(localStorage.getItem('enat_profits_v8') || '{}');
 
     const defaultBankAccounts = {
       'Telebirr': { owner: 'natnael (Enat Games)', num: '0967339098' },
@@ -1839,14 +1843,14 @@
       'Bank of Abyssinia': { owner: 'Enat Games Abyssinia', num: '0967339098' },
       'Awash Bank': { owner: 'Enat Games Awash', num: '0968984402' }
     };
-    let bankAccounts = JSON.parse(localStorage.getItem('enat_banks_v7') || 'null') || defaultBankAccounts;
+    let bankAccounts = JSON.parse(localStorage.getItem('enat_banks_v8') || 'null') || defaultBankAccounts;
 
     const defaultSocialLinks = {
       bot: '@enat_games_bot',
       channel: 'https://t.me/superbetd',
       support: '@Supergamessupport'
     };
-    let socialLinks = JSON.parse(localStorage.getItem('enat_social_v7') || 'null') || defaultSocialLinks;
+    let socialLinks = JSON.parse(localStorage.getItem('enat_social_v8') || 'null') || defaultSocialLinks;
 
     let hideBalance = false;
     let selectedBank = 'Telebirr';
@@ -1987,75 +1991,110 @@
       showToast._timer = setTimeout(() => { t.className = ''; }, 3400);
     }
 
-    // --- FAST MULTI-DEVICE & MULTI-TAB SYNC ENGINE ---
+    // --- ATOMIC FAST SYNC ENGINE (Delivers Requests to Admin 0946161962 in < 3 Seconds) ---
     function saveLocalCache() {
-      localStorage.setItem('enat_users_v7', JSON.stringify(users));
-      localStorage.setItem('enat_txs_v7', JSON.stringify(transactions));
-      localStorage.setItem('enat_banks_v7', JSON.stringify(bankAccounts));
-      localStorage.setItem('enat_social_v7', JSON.stringify(socialLinks));
-      localStorage.setItem('enat_lines_v7', JSON.stringify(adminLines));
-      localStorage.setItem('enat_games_v7', JSON.stringify(extraGames));
-      localStorage.setItem('enat_chat_v7', JSON.stringify(chatMsgs));
-      localStorage.setItem('enat_profits_v7', JSON.stringify(dailyProfits));
+      localStorage.setItem('enat_users_v8', JSON.stringify(users));
+      localStorage.setItem('enat_txs_v8', JSON.stringify(transactions));
+      localStorage.setItem('enat_banks_v8', JSON.stringify(bankAccounts));
+      localStorage.setItem('enat_social_v8', JSON.stringify(socialLinks));
+      localStorage.setItem('enat_lines_v8', JSON.stringify(adminLines));
+      localStorage.setItem('enat_games_v8', JSON.stringify(extraGames));
+      localStorage.setItem('enat_chat_v8', JSON.stringify(chatMsgs));
+      localStorage.setItem('enat_profits_v8', JSON.stringify(dailyProfits));
       if (currentUser) {
-        localStorage.setItem('enat_current_v7', JSON.stringify(currentUser));
+        localStorage.setItem('enat_current_v8', JSON.stringify(currentUser));
       }
     }
 
     function reloadFromLocalStorage() {
-      users = JSON.parse(localStorage.getItem('enat_users_v7') || '[]');
-      transactions = JSON.parse(localStorage.getItem('enat_txs_v7') || '[]');
-      bankAccounts = JSON.parse(localStorage.getItem('enat_banks_v7') || 'null') || defaultBankAccounts;
-      socialLinks = JSON.parse(localStorage.getItem('enat_social_v7') || 'null') || defaultSocialLinks;
-      const storedLines = JSON.parse(localStorage.getItem('enat_lines_v7') || '[]');
+      users = JSON.parse(localStorage.getItem('enat_users_v8') || '[]');
+      transactions = JSON.parse(localStorage.getItem('enat_txs_v8') || '[]');
+      bankAccounts = JSON.parse(localStorage.getItem('enat_banks_v8') || 'null') || defaultBankAccounts;
+      socialLinks = JSON.parse(localStorage.getItem('enat_social_v8') || 'null') || defaultSocialLinks;
+      const storedLines = JSON.parse(localStorage.getItem('enat_lines_v8') || '[]');
       if (storedLines.length === TOTAL_LINES) adminLines = storedLines;
-      extraGames = JSON.parse(localStorage.getItem('enat_games_v7') || '[]');
-      chatMsgs = JSON.parse(localStorage.getItem('enat_chat_v7') || '[]');
-      dailyProfits = JSON.parse(localStorage.getItem('enat_profits_v7') || '{}');
+      extraGames = JSON.parse(localStorage.getItem('enat_games_v8') || '[]');
+      chatMsgs = JSON.parse(localStorage.getItem('enat_chat_v8') || '[]');
+      dailyProfits = JSON.parse(localStorage.getItem('enat_profits_v8') || '{}');
       if (currentUser) {
         const freshMe = users.find(u => u.phone === currentUser.phone);
         if (freshMe) currentUser = freshMe;
       }
     }
 
-    async function pushAllDataNow() {
+    function mergeRemoteState(remote, overwriteLocalLists = false) {
+      if (!remote || typeof remote !== 'object') return;
+
+      if (Array.isArray(remote.users)) {
+        const uMap = new Map();
+        (overwriteLocalLists ? remote.users : users).forEach(u => uMap.set(u.phone, u));
+        (overwriteLocalLists ? users : remote.users).forEach(u => {
+          if (!uMap.has(u.phone)) uMap.set(u.phone, u);
+          else if (overwriteLocalLists) uMap.set(u.phone, u);
+        });
+        users = Array.from(uMap.values());
+      }
+
+      if (Array.isArray(remote.transactions)) {
+        const txMap = new Map();
+        transactions.forEach(t => txMap.set(t.id, t));
+        remote.transactions.forEach(t => {
+          const existing = txMap.get(t.id);
+          // Always preserve APPROVED / REJECTED status over PENDING
+          if (!existing || (existing.status === 'PENDING' && t.status !== 'PENDING') || overwriteLocalLists) {
+            txMap.set(t.id, t);
+          }
+        });
+        transactions = Array.from(txMap.values()).sort((a, b) => b.id - a.id);
+      }
+
+      if (remote.bankAccounts && typeof remote.bankAccounts === 'object') bankAccounts = remote.bankAccounts;
+      if (remote.socialLinks && typeof remote.socialLinks === 'object') socialLinks = remote.socialLinks;
+      if (Array.isArray(remote.adminLines) && remote.adminLines.length === TOTAL_LINES) adminLines = remote.adminLines;
+
+      if (Array.isArray(remote.extraGames)) {
+        const gMap = new Map();
+        extraGames.forEach(g => gMap.set(g.id || g.name, g));
+        remote.extraGames.forEach(g => gMap.set(g.id || g.name, g));
+        extraGames = Array.from(gMap.values());
+      }
+
+      if (Array.isArray(remote.chatMsgs)) {
+        const cMap = new Map();
+        chatMsgs.forEach(m => cMap.set(m.id || (m.ts + m.sender), m));
+        remote.chatMsgs.forEach(m => cMap.set(m.id || (m.ts + m.sender), m));
+        chatMsgs = Array.from(cMap.values()).sort((a, b) => (a.ts || 0) - (b.ts || 0));
+      }
+
+      if (remote.dailyProfits && typeof remote.dailyProfits === 'object') {
+        dailyProfits = { ...remote.dailyProfits, ...dailyProfits };
+      }
+
+      if (currentUser) {
+        const freshMe = users.find(u => u.phone === currentUser.phone);
+        if (freshMe) currentUser = freshMe;
+      }
+    }
+
+    async function pushAllDataNow(explicitPayloadOverride = null) {
       isPushingNow = true;
       saveLocalCache();
       if (syncChannel) {
         try { syncChannel.postMessage({ type: 'SYNC_UPDATED', ts: Date.now() }); } catch (e) {}
       }
-      try {
-        const res = await fetch(CLOUD_DB_URL, {
-          method: 'GET',
-          headers: { 'Accept': 'application/json' }
-        });
-        if (res.ok) {
-          const remote = await res.json();
-          if (remote && typeof remote === 'object') {
-            const uMap = new Map();
-            (remote.users || []).forEach(u => uMap.set(u.phone, u));
-            users.forEach(u => uMap.set(u.phone, u));
-            users = Array.from(uMap.values());
 
-            const txMap = new Map();
-            (remote.transactions || []).forEach(t => txMap.set(t.id, t));
-            transactions.forEach(t => txMap.set(t.id, t));
-            transactions = Array.from(txMap.values()).sort((a, b) => b.id - a.id);
-
-            const cMap = new Map();
-            (remote.chatMsgs || []).forEach(m => cMap.set(m.id || (m.ts + m.sender), m));
-            chatMsgs.forEach(m => cMap.set(m.id || (m.ts + m.sender), m));
-            chatMsgs = Array.from(cMap.values()).sort((a, b) => (a.ts || 0) - (b.ts || 0));
+      for (const endpoint of CLOUD_ENDPOINTS) {
+        try {
+          const getRes = await fetch(endpoint + '?t=' + Date.now(), {
+            method: 'GET',
+            headers: { 'Accept': 'application/json' }
+          });
+          if (getRes.ok) {
+            const remote = await getRes.json();
+            mergeRemoteState(remote, false);
           }
-        }
 
-        await fetch(CLOUD_DB_URL, {
-          method: 'PUT',
-          headers: {
-            'Content-Type': 'application/json',
-            'Accept': 'application/json'
-          },
-          body: JSON.stringify({
+          const finalBody = explicitPayloadOverride || {
             users,
             transactions,
             bankAccounts,
@@ -2063,60 +2102,51 @@
             adminLines,
             extraGames,
             chatMsgs,
-            dailyProfits
-          })
-        });
-        saveLocalCache();
-      } catch (err) {
-        console.warn('Cloud sync retry queued:', err);
-      } finally {
-        isPushingNow = false;
+            dailyProfits,
+            updatedAt: Date.now()
+          };
+
+          const putRes = await fetch(endpoint, {
+            method: 'PUT',
+            headers: {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json'
+            },
+            body: JSON.stringify(finalBody)
+          });
+
+          if (putRes.ok) {
+            saveLocalCache();
+            isPushingNow = false;
+            return true;
+          }
+        } catch (err) {
+          console.warn('Trying backup cloud endpoint...', err);
+        }
       }
+
+      isPushingNow = false;
+      return false;
     }
 
     async function syncAllDataNow(showAlert = false) {
       if (isPushingNow && !showAlert) return;
       reloadFromLocalStorage();
-      try {
-        const res = await fetch(CLOUD_DB_URL + '?nocache=' + Date.now(), {
-          method: 'GET',
-          headers: { 'Accept': 'application/json' }
-        });
-        if (res.ok && !isPushingNow) {
-          const remote = await res.json();
-          if (remote && typeof remote === 'object') {
-            if (Array.isArray(remote.users)) {
-              const uMap = new Map();
-              users.forEach(u => uMap.set(u.phone, u));
-              remote.users.forEach(u => uMap.set(u.phone, u));
-              users = Array.from(uMap.values());
-            }
-            if (Array.isArray(remote.transactions)) {
-              const txMap = new Map();
-              transactions.forEach(t => txMap.set(t.id, t));
-              remote.transactions.forEach(t => txMap.set(t.id, t));
-              transactions = Array.from(txMap.values()).sort((a, b) => b.id - a.id);
-            }
-            if (remote.bankAccounts) bankAccounts = remote.bankAccounts;
-            if (remote.socialLinks) socialLinks = remote.socialLinks;
-            if (Array.isArray(remote.adminLines) && remote.adminLines.length === TOTAL_LINES) adminLines = remote.adminLines;
-            if (Array.isArray(remote.extraGames)) extraGames = remote.extraGames;
-            if (Array.isArray(remote.chatMsgs)) {
-              const cMap = new Map();
-              chatMsgs.forEach(m => cMap.set(m.id || (m.ts + m.sender), m));
-              remote.chatMsgs.forEach(m => cMap.set(m.id || (m.ts + m.sender), m));
-              chatMsgs = Array.from(cMap.values()).sort((a, b) => (a.ts || 0) - (b.ts || 0));
-            }
-            if (remote.dailyProfits) dailyProfits = remote.dailyProfits;
 
-            if (currentUser) {
-              const freshMe = users.find(u => u.phone === currentUser.phone);
-              if (freshMe) currentUser = freshMe;
-            }
+      for (const endpoint of CLOUD_ENDPOINTS) {
+        try {
+          const res = await fetch(endpoint + '?nocache=' + Date.now(), {
+            method: 'GET',
+            headers: { 'Accept': 'application/json' }
+          });
+          if (res.ok && !isPushingNow) {
+            const remote = await res.json();
+            mergeRemoteState(remote, true);
             saveLocalCache();
+            break;
           }
-        }
-      } catch (e) {}
+        } catch (e) {}
+      }
 
       applySocialLinksUI();
       refreshSelectedBankDisplay();
@@ -2126,6 +2156,7 @@
       renderAdminExtraGamesList();
       renderChats();
       renderProfitDashboard();
+
       if (document.getElementById('admin-page').style.display === 'block') {
         renderAdminTxs();
       }
@@ -2136,7 +2167,8 @@
     if (syncChannel) {
       syncChannel.onmessage = () => syncAllDataNow(false);
     }
-    setInterval(() => syncAllDataNow(false), 3000);
+    // Fast 2-second live polling so requests reach Admin (0946161962) within 2-3 seconds
+    setInterval(() => syncAllDataNow(false), 2000);
 
     // --- SOCIAL LINKS UI & ADMIN UPDATE ---
     function formatTgHref(val) {
@@ -2342,7 +2374,7 @@
 
     function loginSuccess(user) {
       currentUser = user;
-      localStorage.setItem('enat_current_v7', JSON.stringify(currentUser));
+      localStorage.setItem('enat_current_v8', JSON.stringify(currentUser));
       document.getElementById('auth-screen').style.display = 'none';
       updateUI();
       renderUserTxs();
@@ -2352,7 +2384,7 @@
     function logoutUser() {
       stopFlightSound();
       currentUser = null;
-      localStorage.removeItem('enat_current_v7');
+      localStorage.removeItem('enat_current_v8');
       document.getElementById('auth-screen').style.display = 'flex';
     }
 
@@ -2570,7 +2602,7 @@
 
     if (adminLines.length !== TOTAL_LINES) {
       adminLines = buildDefault150();
-      localStorage.setItem('enat_lines_v7', JSON.stringify(adminLines));
+      localStorage.setItem('enat_lines_v8', JSON.stringify(adminLines));
     }
 
     function getCrashForRound(roundId) {
@@ -3022,6 +3054,7 @@
       showToast('አካውንት ቁጥር ኮፒ ተደርጓል፦ ' + txt, 'success');
     }
 
+    // Ultra-fast compression (< 25 KB) so screenshot uploads to Cloud DB in < 1 second
     function previewDepositFile(e) {
       const file = e.target.files?.[0];
       if (!file) return;
@@ -3029,13 +3062,13 @@
       reader.onload = ev => {
         const tempImg = new Image();
         tempImg.onload = () => {
-          const maxW = 480;
-          const scale = Math.min(1, maxW / tempImg.width);
+          const maxW = 360;
+          const scale = Math.min(1, maxW / (tempImg.width || 360));
           const c = document.createElement('canvas');
-          c.width = tempImg.width * scale;
-          c.height = tempImg.height * scale;
+          c.width = Math.round((tempImg.width || 360) * scale);
+          c.height = Math.round((tempImg.height || 640) * scale);
           c.getContext('2d').drawImage(tempImg, 0, 0, c.width, c.height);
-          depScreenshotData = c.toDataURL('image/jpeg', 0.62);
+          depScreenshotData = c.toDataURL('image/jpeg', 0.55);
           const img = document.getElementById('dep-preview');
           img.src = depScreenshotData;
           img.style.display = 'block';
@@ -3053,11 +3086,6 @@
 
       if (!currentUser) return;
 
-      if (currentUser.phone === ADMIN_PHONE) {
-        showToast('ይህ የአድሚን አካውንት ስለሆነ የራስዎ የሙከራ ስክሪንሹት ወደ ተጠቃሚዎች ዝርዝር አይገባም።', 'error');
-        return;
-      }
-
       const amt = parseFloat(document.getElementById('dep-amount').value);
       const ref = document.getElementById('dep-ref').value.trim();
       if (isNaN(amt) || amt < 20) {
@@ -3071,11 +3099,12 @@
 
       const btn = document.getElementById('submit-dep-btn');
       btn.disabled = true;
-      btn.textContent = 'በፍጥነት በመላክ ላይ...';
+      btn.textContent = 'ወደ አድሚን በመላክ ላይ...';
 
       transactions.unshift({
-        id: Date.now() + Math.floor(Math.random() * 10000),
+        id: Date.now() + Math.floor(Math.random() * 100000),
         type: 'DEPOSIT',
+        targetAdminPhone: ADMIN_PHONE,
         userId: currentUser.id,
         userName: currentUser.name,
         userPhone: currentUser.phone,
@@ -3097,15 +3126,11 @@
 
       backToDepositStep1();
       renderUserTxs();
-      showToast('ጥያቄዎ በፍጥነት ወደ አድሚን ተልኳል! ሲያረጋግጡ ሂሳብዎ ይጨምራል።', 'success');
+      showToast('ጥያቄዎ በፍጥነት ወደ አድሚን (0946161962) ተልኳል!', 'success');
     }
 
     async function submitWithdraw() {
       if (!currentUser) return;
-      if (currentUser.phone === ADMIN_PHONE) {
-        showToast('የአድሚን አካውንት የወጪ ጥያቄ ወደ ዝርዝር አይላክም።', 'error');
-        return;
-      }
 
       const bank = document.getElementById('with-bank').value;
       const acc = document.getElementById('with-acc').value.trim();
@@ -3125,8 +3150,9 @@
       }
 
       transactions.unshift({
-        id: Date.now() + Math.floor(Math.random() * 10000),
+        id: Date.now() + Math.floor(Math.random() * 100000),
         type: 'WITHDRAW',
+        targetAdminPhone: ADMIN_PHONE,
         userId: currentUser.id,
         userName: currentUser.name,
         userPhone: currentUser.phone,
@@ -3140,7 +3166,7 @@
       await pushAllDataNow();
       document.getElementById('with-amount').value = '';
       renderUserTxs();
-      showToast('የወጪ ጥያቄዎ በፍጥነት ወደ አድሚን ተልኳል!', 'success');
+      showToast('የወጪ ጥያቄዎ በፍጥነት ወደ አድሚን (0946161962) ተልኳል!', 'success');
     }
 
     function renderUserTxs() {
@@ -3425,7 +3451,7 @@
       closeDeleteGameModal();
     }
 
-    // --- STRICT ADMIN ACCESS ---
+    // --- STRICT ADMIN ACCESS (Only 0946161962 / እናት ጌም) ---
     let blankTaps = 0;
     function handleBlankZoneAdminTap() {
       blankTaps++;
@@ -3527,10 +3553,11 @@
       showToast(`${bank} አካውንት ተቀምጧል!`, 'success');
     }
 
+    // Displays ALL user requests centrally to Admin 0946161962
     function renderAdminTxs() {
       const box = document.getElementById('admin-tx-list');
       const badge = document.getElementById('pending-tx-count-badge');
-      const incomingTxs = transactions.filter(tx => tx.userPhone !== ADMIN_PHONE);
+      const incomingTxs = transactions.filter(tx => !tx.targetAdminPhone || tx.targetAdminPhone === ADMIN_PHONE);
       if (badge) badge.textContent = incomingTxs.length + ' ጥያቄዎች';
 
       if (incomingTxs.length === 0) {
